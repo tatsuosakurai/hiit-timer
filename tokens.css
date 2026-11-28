@@ -29,6 +29,28 @@
   --color-highlight-soft: oklch(68% 0.24 18 / 0.15);
   --color-paper-transparent: oklch(97% 0.012 95 / 0);
 
+  /* FX: 実行画面のフェーズ別グラデーションと発光 */
+  --fx-work-a: oklch(64% 0.26 18);
+  --fx-work-b: oklch(72% 0.2 50);
+  --fx-work-c: oklch(52% 0.26 345);
+  --fx-rest-a: oklch(62% 0.18 240);
+  --fx-rest-b: oklch(72% 0.14 195);
+  --fx-rest-c: oklch(48% 0.2 280);
+  --fx-prep-a: oklch(74% 0.17 70);
+  --fx-prep-b: oklch(70% 0.2 45);
+  --fx-prep-c: oklch(62% 0.22 25);
+  --fx-done-a: oklch(62% 0.17 155);
+  --fx-done-b: oklch(78% 0.17 115);
+  --fx-done-c: oklch(52% 0.14 200);
+  --fx-ink: oklch(99% 0.008 95);
+  --fx-ink-soft: oklch(99% 0.008 95 / 0.72);
+  --fx-hot: oklch(94% 0.17 100);
+  --fx-glass: oklch(99% 0.008 95 / 0.2);
+  --fx-glass-line: oklch(99% 0.008 95 / 0.38);
+  --fx-glow: oklch(99% 0.008 95 / 0.55);
+  --fx-shadow: oklch(20% 0.05 20 / 0.28);
+  --fx-shine: oklch(99% 0.008 95 / 0.55);
+
   --font-display: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
   --font-body: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
   --font-mono: "JetBrains Mono", "Space Grotesk", monospace;

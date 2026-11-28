@@ -53,6 +53,80 @@
   .hiit-start:active { transform:translateY(4px);box-shadow:0 1px 0 var(--color-accent-deep),0 4px 10px -8px var(--color-shadow) !important; }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:150ms !important;animation-iteration-count:1 !important;transition-duration:150ms !important; } button:active,.hiit-start:active { transform:none; } }
   ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* ===== FX: スタートボタンのきらめき ===== */
+  .hiit-start { position:relative;overflow:hidden;animation:fx-breathe 2.4s var(--ease-in-out) infinite; }
+  .hiit-start::after { content:"";position:absolute;inset:-20% auto -20% -40%;width:35%;background:linear-gradient(100deg,transparent,var(--fx-shine),transparent);transform:skewX(-18deg);animation:fx-shine 2.8s var(--ease-in-out) infinite;pointer-events:none; }
+  @keyframes fx-breathe { 0%,100% { scale:1; } 50% { scale:1.025; } }
+  @keyframes fx-shine { 0%,55% { left:-40%; } 100% { left:130%; } }
+  .hiit-shuffle[aria-pressed="true"] { animation:fx-wiggle .5s var(--ease-out); }
+  [data-shuffle="true"] .hiit-row { animation:fx-jiggle .55s var(--ease-out) both; }
+  [data-shuffle="true"] .hiit-row:nth-child(odd) { animation-delay:40ms; }
+  [data-shuffle="true"] .hiit-row:nth-child(3n) { animation-delay:90ms; }
+  @keyframes fx-wiggle { 0%,100% { rotate:0deg; } 25% { rotate:-8deg; scale:1.12; } 60% { rotate:6deg; } }
+  @keyframes fx-jiggle { 0% { translate:0; } 30% { translate:10px; } 55% { translate:-7px; } 80% { translate:3px; } 100% { translate:0; } }
+
+  /* ===== FX: 実行画面 ===== */
+  .fx-run { position:relative;color:var(--fx-ink);isolation:isolate;--fx-a:var(--fx-work-a);--fx-b:var(--fx-work-b);--fx-c:var(--fx-work-c); }
+  .fx-run[data-phase="rest"] { --fx-a:var(--fx-rest-a);--fx-b:var(--fx-rest-b);--fx-c:var(--fx-rest-c); }
+  .fx-run[data-phase="prep"] { --fx-a:var(--fx-prep-a);--fx-b:var(--fx-prep-b);--fx-c:var(--fx-prep-c); }
+  .fx-run[data-phase="done"] { --fx-a:var(--fx-done-a);--fx-b:var(--fx-done-b);--fx-c:var(--fx-done-c); }
+  .fx-bg { position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,var(--fx-c),var(--fx-a) 45%,var(--fx-b));background-size:260% 260%;animation:fx-drift 7s var(--ease-in-out) infinite alternate; }
+  .fx-bg::before, .fx-bg::after { content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,var(--fx-glow),transparent 70%);filter:blur(6px); }
+  .fx-bg::before { width:360px;height:360px;top:-90px;left:-120px;animation:fx-float 9s var(--ease-in-out) infinite alternate; }
+  .fx-bg::after { width:300px;height:300px;bottom:-60px;right:-110px;animation:fx-float 11s var(--ease-in-out) infinite alternate-reverse; }
+  .fx-run[data-urgent="true"] .fx-bg { animation-duration:1.2s; }
+  @keyframes fx-drift { 0% { background-position:0% 30%; } 100% { background-position:100% 70%; } }
+  @keyframes fx-float { 0% { translate:0 0; } 100% { translate:60px 80px; } }
+
+  .fx-flash { position:absolute;inset:0;z-index:20;background:var(--fx-ink);opacity:0;pointer-events:none; }
+  .fx-flash[data-k="a"] { animation:fx-flash-a .55s var(--ease-out); }
+  .fx-flash[data-k="b"] { animation:fx-flash-b .55s var(--ease-out); }
+  @keyframes fx-flash-a { 0% { opacity:.7; } 100% { opacity:0; } }
+  @keyframes fx-flash-b { 0% { opacity:.7; } 100% { opacity:0; } }
+
+  .fx-glass { width:44px;height:44px;border-radius:14px;border:1px solid var(--fx-glass-line) !important;background:var(--fx-glass) !important;color:var(--fx-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px); }
+  .fx-pill { padding:var(--space-xs) var(--space-lg);border-radius:999px;background:var(--fx-ink);color:var(--fx-a);font-size:16px;font-weight:900;letter-spacing:.12em;box-shadow:0 6px 18px var(--fx-shadow); }
+  .fx-pill[data-k="a"] { animation:fx-bounce-a .6s cubic-bezier(.34,1.56,.64,1); }
+  .fx-pill[data-k="b"] { animation:fx-bounce-b .6s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes fx-bounce-a { 0% { scale:.3; } 100% { scale:1; } }
+  @keyframes fx-bounce-b { 0% { scale:.3; } 100% { scale:1; } }
+
+  .fx-name { font-size:34px;font-weight:900;text-align:center;line-height:1.12;max-width:340px;text-shadow:0 3px 0 var(--fx-shadow),0 0 24px var(--fx-glow); }
+  .fx-name[data-k="a"] { animation:fx-pop-a .6s cubic-bezier(.34,1.56,.64,1); }
+  .fx-name[data-k="b"] { animation:fx-pop-b .6s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes fx-pop-a { 0% { opacity:0;scale:.5;translate:0 24px; } 100% { opacity:1;scale:1;translate:0 0; } }
+  @keyframes fx-pop-b { 0% { opacity:0;scale:.5;translate:0 24px; } 100% { opacity:1;scale:1;translate:0 0; } }
+
+  .fx-chips { display:flex;gap:var(--space-xs);justify-content:center;min-height:30px; }
+  .fx-chip { padding:var(--space-2xs) var(--space-sm);border-radius:999px;background:var(--fx-glass);border:1px solid var(--fx-glass-line);font-family:var(--font-mono);font-weight:600;font-size:14px; }
+  .fx-combo { background:var(--fx-ink);color:var(--fx-a);font-family:var(--font-body);font-weight:900;animation:fx-combo 1s var(--ease-in-out) infinite; }
+  @keyframes fx-combo { 0%,100% { scale:1; } 50% { scale:1.08; } }
+
+  .fx-ring { position:relative;width:min(290px,72vw);aspect-ratio:1; }
+  .fx-ring svg { display:block;width:100%;height:100%;filter:drop-shadow(0 0 14px var(--fx-glow)); }
+  .fx-run[data-urgent="true"] .fx-ring { animation:fx-shake .25s linear infinite; }
+  @keyframes fx-shake { 0%,100% { translate:0 0; } 25% { translate:2px -1px; } 75% { translate:-2px 1px; } }
+  .fx-time { font-family:var(--font-mono);font-weight:600;font-size:96px;line-height:1;letter-spacing:-2px;text-shadow:0 4px 0 var(--fx-shadow),0 0 30px var(--fx-glow); }
+  .fx-run[data-urgent="true"] .fx-time { color:var(--fx-hot); }
+  .fx-run[data-urgent="true"] .fx-time[data-tick="a"] { animation:fx-beat-a .7s cubic-bezier(.34,1.56,.64,1); }
+  .fx-run[data-urgent="true"] .fx-time[data-tick="b"] { animation:fx-beat-b .7s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes fx-beat-a { 0% { scale:1.6; } 100% { scale:1; } }
+  @keyframes fx-beat-b { 0% { scale:1.6; } 100% { scale:1; } }
+  .fx-run[data-phase="done"] .fx-time { font-size:110px;animation:fx-trophy 1.4s var(--ease-in-out) infinite; }
+  @keyframes fx-trophy { 0%,100% { rotate:-8deg;scale:1; } 50% { rotate:8deg;scale:1.12; } }
+  .fx-hype { font-size:17px;font-weight:800;text-align:center;min-height:24px;text-shadow:0 2px 0 var(--fx-shadow); }
+
+  .fx-play { width:84px;height:84px;border-radius:50%;border:none !important;background:var(--fx-ink) !important;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 8px var(--fx-glass),0 14px 32px var(--fx-shadow); }
+  .fx-done-btn { width:100%;border:none !important;border-radius:999px;background:var(--fx-ink) !important;color:var(--fx-a);padding:var(--space-lg);font-size:19px;font-weight:900;font-family:var(--font-body);cursor:pointer;box-shadow:0 6px 0 var(--fx-shadow); }
+  @media (hover:hover) and (pointer:fine) { .fx-glass:hover { background:var(--fx-glass-line) !important; } .fx-play:hover, .fx-done-btn:hover { background:var(--fx-ink) !important;scale:1.04; } }
+
+  /* 紙吹雪(JS で body 直下に生成) */
+  .fx-confetti { position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden; }
+  .fx-confetti i { position:absolute;top:-24px;display:block;animation:fx-fall linear forwards; }
+  .fx-confetti.fx-burst i { top:42%;animation:fx-burst .9s cubic-bezier(.15,.8,.3,1) forwards; }
+  @keyframes fx-fall { to { transform:translate(var(--dx),112vh) rotate(var(--r)); } }
+  @keyframes fx-burst { 0% { transform:translate(0,0) scale(1); opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6); opacity:0; } }
 </style>
 <script>
 /* HIIT Timer: 引っ張って更新 + 更新検知バナー
@@ -237,7 +311,7 @@
       <sc-if value="{{ shuffleOn }}">
         <div style="font-size:12px;font-weight:600;color:var(--color-accent-2);padding:0 var(--space-xs) var(--space-xs);">スタートするたびに、セットごとに順番をシャッフルします</div>
       </sc-if>
-      <div style="display:flex;flex-direction:column;gap:var(--space-xs);">
+      <div data-shuffle="{{ shufflePressed }}" style="display:flex;flex-direction:column;gap:var(--space-xs);">
         <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="4">
           <div class="hiit-row" style="display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);">
             <span style="font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--color-rule);min-width:18px;">{{ row.num }}</span>
@@ -261,37 +335,43 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="fx-run" data-phase="{{ phaseType }}" data-urgent="{{ urgent }}" style="height:100%;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="fx-bg" aria-hidden="true"></div>
+    <div class="fx-flash" data-k="{{ idxKey }}" aria-hidden="true"></div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
-      <button onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
-        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
+      <button class="fx-glass" onClick="{{ stop }}" aria-label="終了する">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>
       </button>
-      <div style="padding:var(--space-xs) var(--space-lg);border-radius:999px;background:{{ phaseColor }};color:var(--color-surface);font-size:15px;font-weight:700;letter-spacing:0.04em;">{{ phaseLabel }}</div>
-      <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
+      <div class="fx-pill" data-k="{{ idxKey }}">{{ phaseLabel }}</div>
+      <button class="fx-glass" onClick="{{ toggleSound }}" aria-label="{{ soundAria }}" aria-pressed="{{ soundPressed }}">{{ soundIcon }}</button>
     </div>
 
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-lg);padding:0 24px;">
-      <div style="font-size:30px;font-weight:900;text-align:center;line-height:1.15;max-width:330px;">{{ currentName }}</div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-md);padding:0 24px;">
+      <div class="fx-name" data-k="{{ idxKey }}">{{ currentName }}</div>
+      <div class="fx-chips">
+        <sc-if value="{{ showProgress }}"><span class="fx-chip">{{ progressLabel }}</span></sc-if>
+        <sc-if value="{{ showCombo }}"><span class="fx-chip fx-combo">🔥 {{ combo }} COMBO</span></sc-if>
+      </div>
 
-      <div style="position:relative;width:300px;height:300px;">
-        <svg width="300" height="300" viewBox="0 0 320 320" style="display:block;">
-          <circle cx="160" cy="160" r="140" fill="none" stroke="var(--color-shadow-soft)" stroke-width="14"></circle>
-          <circle cx="160" cy="160" r="140" fill="none" stroke="{{ phaseColor }}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ ringCirc }}" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 160 160)"></circle>
+      <div class="fx-ring">
+        <svg viewBox="0 0 320 320">
+          <circle cx="160" cy="160" r="140" fill="none" stroke="var(--fx-glass-line)" stroke-width="16"></circle>
+          <circle cx="160" cy="160" r="140" fill="none" stroke="var(--fx-ink)" stroke-width="16" stroke-linecap="round" stroke-dasharray="{{ ringCirc }}" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 160 160)" style="transition:stroke-dashoffset 1s linear;"></circle>
         </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div style="font-family:var(--font-mono);font-weight:600;font-size:96px;line-height:1;color:{{ phaseColor }};letter-spacing:-2px;">{{ displayTime }}</div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <div class="fx-time" data-tick="{{ tickKey }}">{{ displayTime }}</div>
         </div>
       </div>
 
-      <div style="font-size:15px;font-weight:500;color:var(--color-ink-2);text-align:center;min-height:22px;">{{ nextLabel }}</div>
+      <div class="fx-hype">{{ hypeLabel }}</div>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-sm) var(--space-xs);padding:0 24px 16px;">
       <sc-for list="{{ stepBarItems }}" as="step" hint-placeholder-count="4">
         <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-xs);min-width:0;">
-          <div style="width:100%;height:6px;border-radius:3px;background:{{ step.trackBg }};overflow:hidden;">
-            <div style="height:100%;border-radius:3px;background:{{ step.fillBg }};width:{{ step.fillWidth }};transition:width 0.3s;"></div>
+          <div style="width:100%;height:7px;border-radius:4px;background:{{ step.trackBg }};overflow:hidden;">
+            <div style="height:100%;border-radius:4px;background:{{ step.fillBg }};width:{{ step.fillWidth }};transition:width 0.3s;box-shadow:0 0 8px var(--fx-glow);"></div>
           </div>
           <div style="font-size:10px;font-weight:{{ step.fontWeight }};color:{{ step.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center;">{{ step.name }}</div>
         </div>
@@ -299,23 +379,24 @@
     </div>
 
     <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
-    <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-xl);padding:0 24px 48px;">
-      <button onClick="{{ prevStep }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
-        <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="18,5 9,12 18,19" fill="var(--color-ink)"></polygon><rect x="5" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
+    <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-xl);padding:0 24px max(40px,env(safe-area-inset-bottom));">
+      <button class="fx-glass" onClick="{{ prevStep }}" aria-label="前へ" style="width:58px;height:58px;border-radius:50%;">
+        <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="18,5 9,12 18,19" fill="currentColor"></polygon><rect x="5" y="5" width="3" height="14" rx="1" fill="currentColor"></rect></svg>
       </button>
-      <button onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ phaseColor }};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 32px var(--color-shadow),inset 0 1px 0 var(--color-overlay);">
-        <sc-if value="{{ isPlaying }}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect></svg></sc-if>
-        <sc-if value="{{ isPaused }}"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="var(--color-surface)"></polygon></svg></sc-if>
+      <button class="fx-play" onClick="{{ togglePause }}" aria-label="一時停止/再開">
+        <sc-if value="{{ isPlaying }}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.5" fill="var(--fx-a)"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.5" fill="var(--fx-a)"></rect></svg></sc-if>
+        <sc-if value="{{ isPaused }}"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="var(--fx-a)"></polygon></svg></sc-if>
       </button>
-      <button onClick="{{ skip }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
-        <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="6,5 15,12 6,19" fill="var(--color-ink)"></polygon><rect x="16" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
+      <button class="fx-glass" onClick="{{ skip }}" aria-label="次へ" style="width:58px;height:58px;border-radius:50%;">
+        <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="6,5 15,12 6,19" fill="currentColor"></polygon><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor"></rect></svg>
       </button>
     </div>
     </sc-if>
 
     <sc-if value="{{ isDone }}">
-    <div style="padding:0 24px 48px;">
-      <button onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
+    <div style="display:flex;flex-direction:column;gap:var(--space-sm);padding:0 24px max(40px,env(safe-area-inset-bottom));">
+      <button class="fx-done-btn" onClick="{{ again }}">🔁 もう一回！</button>
+      <button class="fx-glass" onClick="{{ stop }}" style="width:100%;height:52px;border-radius:999px;font-size:16px;font-weight:700;font-family:var(--font-body);">メニューに戻る</button>
     </div>
     </sc-if>
 
@@ -330,11 +411,82 @@ class Component extends DCLogic {
     screen: 'setup',
     workTime: 20, restTime: 10, prepTime: 10, sets: 1,
     exercises: ['腕立て', '腕立て(脇締め)', 'スクワット', '片足スクワット(右)', '片足スクワット(左)', '片足スクワットツイスト(右)', '片足スクワットツイスト(左)', 'バックランジ', 'バックランジニーアップ', 'マウンテンクライマー', 'マウンテンクライマー(ツイスト)', 'バービー', 'ニーアップ'],
-    shuffle: false,
+    shuffle: false, sound: true,
     seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
 
   componentWillUnmount() { clearInterval(this.t); }
+
+  // ===== FX: 音・振動・紙吹雪 =====
+  fxAudio() {
+    try {
+      if (!this.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ac = new AC(); }
+      if (this.ac.state === 'suspended') this.ac.resume();
+      return this.ac;
+    } catch (e) { return null; }
+  }
+
+  fxTone(freq, at, dur, type, vol) {
+    const ac = this.ac; if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  fxSound(kind) {
+    if (!this.state.sound || !this.fxAudio()) return;
+    const T = (f, a, d, ty, v) => this.fxTone(f, a, d, ty, v);
+    if (kind === 'count') T(880, 0, 0.13, 'square', 0.08);
+    if (kind === 'work') { T(523, 0, 0.1); T(784, 0.08, 0.1); T(1047, 0.16, 0.32, 'sawtooth', 0.09); }
+    if (kind === 'rest') { T(784, 0, 0.18, 'sine', 0.16); T(523, 0.14, 0.4, 'sine', 0.16); }
+    if (kind === 'prep') T(660, 0, 0.2, 'triangle', 0.14);
+    if (kind === 'done') {
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => T(f, i * 0.12, 0.2, 'square', 0.09));
+      [523, 659, 784, 1047].forEach(f => T(f, 0.78, 1.2, 'sawtooth', 0.05));
+    }
+  }
+
+  fxBuzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  fxConfetti(burst) {
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    const layer = document.createElement('div');
+    layer.className = 'fx-confetti' + (burst ? ' fx-burst' : '');
+    const colors = ['oklch(68% 0.26 18)', 'oklch(88% 0.18 95)', 'oklch(66% 0.18 235)', 'oklch(75% 0.17 160)', 'oklch(78% 0.14 350)', 'oklch(70% 0.2 45)', 'oklch(58% 0.22 300)', 'oklch(99% 0.01 95)'];
+    const n = burst ? 42 : 150;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('i');
+      const c = colors[i % colors.length];
+      const w = 6 + Math.random() * 7, h = 8 + Math.random() * 10;
+      let pos;
+      if (burst) {
+        const ang = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 170;
+        pos = 'left:50%;--dx:' + Math.cos(ang) * dist + 'px;--dy:' + Math.sin(ang) * dist + 'px;animation-delay:' + Math.random() * 0.08 + 's;';
+      } else {
+        pos = 'left:' + Math.random() * 100 + '%;--dx:' + (Math.random() - 0.5) * 220 + 'px;animation-duration:' + (2.2 + Math.random() * 2) + 's;animation-delay:' + Math.random() * 0.6 + 's;';
+      }
+      el.style.cssText = pos + 'width:' + w + 'px;height:' + h + 'px;background:' + c + ';border-radius:' + (Math.random() < 0.3 ? '50%' : '2px') + ';--r:' + (Math.random() * 1080 - 540) + 'deg;';
+      layer.appendChild(el);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), burst ? 1400 : 5200);
+  }
+
+  // フェーズに入ったときの演出。natural = 時間切れで自然に進んだとき
+  fxEnter(prevType, nx, natural) {
+    if (!nx) return;
+    if (nx.type === 'done') {
+      this.fxSound('done'); this.fxBuzz([80, 60, 80, 60, 240]);
+      this.fxConfetti(false); setTimeout(() => this.fxConfetti(false), 900); setTimeout(() => this.fxConfetti(false), 1900);
+      return;
+    }
+    if (natural && prevType === 'work') this.fxConfetti(true);
+    this.fxSound(nx.type);
+    this.fxBuzz(nx.type === 'work' ? [60, 40, 120] : 80);
+  }
 
   shuffled(arr) {
     const a = [...arr];
@@ -386,37 +538,47 @@ class Component extends DCLogic {
   }
 
   start() {
+    this.fxAudio(); // iOS: タップ操作の中で音を解禁する
     this.setState(s => {
       const setOrders = this.makeOrders(s, s.shuffle);
       const seq = this.computeSeq(s, setOrders);
+      if (s.shuffle && seq[0].type === 'prep') seq[0] = { ...seq[0], name: '🎲 シャッフル完了！' };
       return { screen: 'running', seq, setOrders, idx: 0, secondsLeft: seq[0].duration, paused: false };
-    }, () => this.run());
+    }, () => { this.fxEnter(null, this.state.seq[0], false); this.run(); });
   }
 
   run() {
     clearInterval(this.t);
-    this.t = setInterval(() => {
-      this.setState(s => {
-        if (s.paused) return null;
-        if (s.secondsLeft > 1) return { secondsLeft: s.secondsLeft - 1 };
-        const ni = s.idx + 1;
-        if (ni >= s.seq.length) { clearInterval(this.t); return { secondsLeft: 0 }; }
-        const nx = s.seq[ni];
-        if (nx.type === 'done') { clearInterval(this.t); return { idx: ni, secondsLeft: 0 }; }
-        return { idx: ni, secondsLeft: nx.duration };
-      });
-    }, 1000);
+    this.t = setInterval(() => this.tick(), 1000);
+  }
+
+  tick() {
+    const s = this.state;
+    if (s.paused || s.screen !== 'running') return;
+    if (s.secondsLeft > 1) {
+      const n = s.secondsLeft - 1;
+      this.setState({ secondsLeft: n });
+      if (n <= 3) { this.fxSound('count'); this.fxBuzz(30); }
+      return;
+    }
+    const ni = s.idx + 1;
+    if (ni >= s.seq.length) { clearInterval(this.t); this.setState({ secondsLeft: 0 }); return; }
+    const nx = s.seq[ni];
+    if (nx.type === 'done') clearInterval(this.t);
+    this.setState({ idx: ni, secondsLeft: nx.duration });
+    this.fxEnter(s.seq[s.idx].type, nx, true);
   }
 
   togglePause() { this.setState(s => ({ paused: !s.paused })); }
 
   skip() {
-    this.setState(s => {
-      const ni = Math.min(s.idx + 1, s.seq.length - 1);
-      const nx = s.seq[ni];
-      if (nx.type === 'done') clearInterval(this.t);
-      return { idx: ni, secondsLeft: nx.duration };
-    });
+    const s = this.state;
+    const ni = Math.min(s.idx + 1, s.seq.length - 1);
+    if (ni === s.idx) return;
+    const nx = s.seq[ni];
+    if (nx.type === 'done') clearInterval(this.t);
+    this.setState({ idx: ni, secondsLeft: nx.duration });
+    this.fxEnter(s.seq[s.idx].type, nx, false);
   }
 
   prev() {
@@ -428,10 +590,26 @@ class Component extends DCLogic {
 
   stop() { clearInterval(this.t); this.t = null; this.setState({ screen: 'setup', paused: false }); }
 
+  hype(s, cur) {
+    if (cur.type === 'done') {
+      const works = s.seq.filter(p => p.type === 'work').length;
+      const sec = s.seq.reduce((a, p) => a + p.duration, 0);
+      return works + '種目・' + Math.max(1, Math.round(sec / 60)) + '分 やりきった！最高！';
+    }
+    if (cur.type === 'rest') {
+      const praise = ['ナイスファイト！💯', 'いい汗かいてる！💦', '深呼吸して次へ！💨', 'その調子！👏', '完璧なフォーム！✨', '強くなってる！💪'];
+      return praise[Math.floor(s.idx / 2) % praise.length];
+    }
+    if (cur.type !== 'work') return '';
+    if (s.secondsLeft <= 3) return 'ラスト' + s.secondsLeft + '秒！ぶちかませ！🔥';
+    const isLast = !s.seq.slice(s.idx + 1).some(p => p.type === 'work');
+    if (isLast) return 'ラスト種目！全部出し切れ！💥';
+    const lines = ['いいぞ、その調子！', 'フォーム意識！✨', 'まだまだいける！💪', '呼吸を止めるな！', '限界の先へ！🚀', '最高にアツい！🔥', 'キミならできる！', '今日イチの動き！⚡'];
+    return lines[s.idx % lines.length];
+  }
+
   renderVals() {
     const s = this.state;
-    const colors = { work: 'var(--color-accent-3)', rest: 'var(--color-accent-2)', prep: 'var(--color-warning)', done: 'var(--color-success)' };
-    const tints = { work: 'var(--color-work-tint)', rest: 'var(--color-rest-tint)', prep: 'var(--color-prep-tint)', done: 'var(--color-success-tint)' };
     const fmt = t => t >= 60 ? Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : String(t);
 
     const est = this.computeSeq(s).reduce((a, p) => a + p.duration, 0);
@@ -471,13 +649,13 @@ class Component extends DCLogic {
     const stepBarItems = barNames.map((name, i) => {
       const shortName = name.length > 7 ? name.substring(0, 6) + '…' : name;
       if (isDone || i < doneInSet) {
-        return { name: shortName, trackBg: 'var(--color-accent-3)', fillBg: 'var(--color-accent-3)', fillWidth: '100%', labelColor: 'var(--color-accent-3)', fontWeight: '700' };
+        return { name: shortName, trackBg: 'var(--fx-ink)', fillBg: 'var(--fx-ink)', fillWidth: '100%', labelColor: 'var(--fx-ink)', fontWeight: '700' };
       }
       if (i === doneInSet && cur.type === 'work') {
         const pct = Math.round(((dur - s.secondsLeft) / dur) * 100);
-        return { name: shortName, trackBg: 'var(--color-highlight-soft)', fillBg: 'var(--color-accent-3)', fillWidth: pct + '%', labelColor: 'var(--color-accent-3)', fontWeight: '900' };
+        return { name: shortName, trackBg: 'var(--fx-glass-line)', fillBg: 'var(--fx-ink)', fillWidth: pct + '%', labelColor: 'var(--fx-ink)', fontWeight: '900' };
       }
-      return { name: shortName, trackBg: 'var(--color-shadow-soft)', fillBg: 'transparent', fillWidth: '0%', labelColor: 'var(--color-muted)', fontWeight: '500' };
+      return { name: shortName, trackBg: 'var(--fx-glass)', fillBg: 'transparent', fillWidth: '0%', labelColor: 'var(--fx-ink-soft)', fontWeight: '500' };
     });
 
     return {
@@ -495,9 +673,16 @@ class Component extends DCLogic {
       toggleShuffle: () => this.setState(st => ({ shuffle: !st.shuffle })),
       addExercise: () => this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })),
       start: () => this.start(),
-      phaseLabel: cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
-      displayTime: isDone ? '完了' : fmt(s.secondsLeft),
+      phaseLabel: isDone ? 'COMPLETE!' : cur.label, phaseType: cur.type,
+      idxKey: s.idx % 2 ? 'b' : 'a', tickKey: s.secondsLeft % 2 ? 'b' : 'a',
+      urgent: (!isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'true' : 'false',
+      displayTime: isDone ? '🏆' : fmt(s.secondsLeft),
       currentName: cur.name, nextLabel, stepBarItems,
+      hypeLabel: cur.type === 'prep' ? nextLabel : this.hype(s, cur),
+      combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2, showProgress: !isDone,
+      soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '音をオフにする' : '音をオンにする',
+      toggleSound: () => this.setState(st => ({ sound: !st.sound })),
+      again: () => this.start(),
       ringCirc: circ, ringOffset, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
