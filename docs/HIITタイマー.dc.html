@@ -54,6 +54,28 @@
   .hiit-start:active { transform:translateY(4px);box-shadow:0 1px 0 var(--color-accent-deep),0 4px 10px -8px var(--color-shadow) !important; }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:150ms !important;animation-iteration-count:1 !important;transition-duration:150ms !important; } button:active,.hiit-start:active { transform:none; } }
   ::-webkit-scrollbar { width: 0; height: 0; }
+
+  .hiit-shell {
+    --color-accent:#d8f94a; --color-accent-ink:#182316; --color-ink:#182316;
+    --color-accent-3:#253820; --color-accent-2:#295348; --color-warning:#555022;
+    --color-work-tint:var(--color-accent); --color-rest-tint:#d7e9df;
+    --color-prep-tint:#edeccf; --color-success-tint:#d8f94a;
+    --color-accent-3-soft:#edf3dc; --color-paper:#f6f6ef;
+    --radius-card:8px; --radius-input:6px; --radius-pill:8px;
+  }
+  .hiit-head {background:var(--color-accent);border-bottom:2px solid var(--color-ink)}
+  .hiit-wordmark {font-weight:900;letter-spacing:-.065em}
+  .hiit-panel,.hiit-start {box-shadow:none !important}
+  .scoreboard {overflow-y:auto;container-type:inline-size}
+  .score {flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px}
+  .score h2 {font-size:clamp(22px,7cqw,34px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+  .score-number {font:900 clamp(64px,25cqw,108px)/1 system-ui,sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+  .score-number small {font-size:.22em;letter-spacing:0;margin-left:.25em}
+  .score-ring {position:relative;display:grid;place-items:center;width:min(100%,40dvh,320px);aspect-ratio:1;align-self:center;container-type:inline-size}
+  .score-ring svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:5}
+  .score-ring .score-number {font-size:32cqw}
+  .score-ring .score-clock {font-size:24cqw}
+  .score-next {font-size:15px;font-weight:650}
 </style>
 <script>
 /* HIIT Timer: 引っ張って更新 + 更新検知バナー
@@ -76,9 +98,9 @@
     }
   }
 
-  // タイマー動作中か(running 画面のみに存在するリングSVGで判定)
+  // タイマー動作中か(運動画面のコンテナで判定)
   function isRunning() {
-    return !!document.querySelector('svg[viewBox="0 0 320 320"]');
+    return !!document.querySelector('.scoreboard');
   }
 
   // タッチ対象の最も近いスクロール可能祖先
@@ -176,9 +198,9 @@
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-md);">
         <div>
           <div class="hiit-wordmark">HIIT Timer</div>
-          <div class="hiit-kicker">自分のペースで、強くなる。</div>
+          <div class="hiit-kicker">インターバル設定</div>
         </div>
-        <div class="hiit-mark" aria-hidden="true">HIIT</div>
+
       </div>
     </div>
 
@@ -253,31 +275,27 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="scoreboard" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
-      <button onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
       <div style="padding:var(--space-xs) var(--space-lg);border-radius:999px;background:{{ phaseColor }};color:var(--color-surface);font-size:15px;font-weight:700;letter-spacing:0.04em;">{{ phaseLabel }}</div>
       <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
     </div>
 
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-lg);padding:0 24px;">
-      <div style="font-size:30px;font-weight:900;text-align:center;line-height:1.15;max-width:330px;">{{ currentName }}</div>
-
-      <div style="position:relative;width:300px;height:300px;">
-        <svg width="300" height="300" viewBox="0 0 320 320" style="display:block;">
-          <circle cx="160" cy="160" r="140" fill="none" stroke="var(--color-shadow-soft)" stroke-width="14"></circle>
-          <circle cx="160" cy="160" r="140" fill="none" stroke="{{ phaseColor }}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ ringCirc }}" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 160 160)"></circle>
+    <section class="score">
+      <h2>{{ currentName }}</h2>
+      <div class="score-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="var(--color-shadow)"></circle>
+          <circle cx="50" cy="50" r="46" pathLength="100" stroke="var(--color-ink)" stroke-dasharray="100" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 50 50)"></circle>
         </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div style="font-family:var(--font-mono);font-weight:600;font-size:96px;line-height:1;color:{{ phaseColor }};letter-spacing:-2px;">{{ displayTime }}</div>
-        </div>
+        <div class="score-number {{ clockClass }}">{{ displayTime }}<small>{{ scoreUnit }}</small></div>
       </div>
-
-      <div style="font-size:15px;font-weight:500;color:var(--color-ink-2);text-align:center;min-height:22px;">{{ nextLabel }}</div>
-    </div>
+      <div class="score-next">{{ nextLabel }}</div>
+    </section>
 
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-sm) var(--space-xs);padding:0 24px 16px;">
       <sc-for list="{{ stepBarItems }}" as="step" hint-placeholder-count="4">
@@ -292,14 +310,14 @@
 
     <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
     <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-xl);padding:0 24px 48px;">
-      <button onClick="{{ prevStep }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="前へ" onClick="{{ prevStep }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="18,5 9,12 18,19" fill="var(--color-ink)"></polygon><rect x="5" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
       </button>
-      <button onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ phaseColor }};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 32px var(--color-shadow),inset 0 1px 0 var(--color-overlay);">
+      <button aria-label="一時停止・再開" onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ phaseColor }};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 32px var(--color-shadow),inset 0 1px 0 var(--color-overlay);">
         <sc-if value="{{ isPlaying }}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect></svg></sc-if>
         <sc-if value="{{ isPaused }}"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="var(--color-surface)"></polygon></svg></sc-if>
       </button>
-      <button onClick="{{ skip }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="次へ" onClick="{{ skip }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="6,5 15,12 6,19" fill="var(--color-ink)"></polygon><rect x="16" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
       </button>
     </div>
@@ -307,7 +325,7 @@
 
     <sc-if value="{{ isDone }}">
     <div style="padding:0 24px 48px;">
-      <button onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
+      <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
     </div>
     </sc-if>
 
@@ -408,9 +426,7 @@ class Component extends DCLogic {
 
     const cur = s.seq[s.idx] || { type: 'prep', label: '準備', name: '', duration: 1 };
     const dur = cur.duration || 1;
-    const circ = 2 * Math.PI * 140;
     const frac = Math.max(0, Math.min(1, s.secondsLeft / dur));
-    const ringOffset = circ * (1 - frac);
 
     const works = s.seq.filter(p => p.type === 'work').length;
     let wi = 0;
@@ -452,9 +468,11 @@ class Component extends DCLogic {
       addExercise: () => this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })),
       start: () => this.start(),
       phaseLabel: cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
-      displayTime: isDone ? '完了' : fmt(s.secondsLeft),
-      currentName: cur.name, nextLabel, stepBarItems,
-      ringCirc: circ, ringOffset, progressLabel: isDone ? '' : (wi + ' / ' + works),
+      scoreUnit: isDone ? '種目' : s.secondsLeft < 60 ? '秒' : '',
+      displayTime: isDone ? String(works) : fmt(s.secondsLeft),
+      currentName: cur.type === 'rest' ? 'ひと休み' : cur.name, nextLabel, stepBarItems,
+      clockClass: s.secondsLeft >= 60 ? 'score-clock' : '',
+      ringOffset: isDone ? 0 : (1 - frac) * 100, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
     };
