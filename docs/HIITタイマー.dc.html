@@ -51,6 +51,7 @@
   .hiit-row { background:var(--color-surface) !important;border:var(--rule-hairline) solid var(--color-rule) !important;border-radius:var(--radius-input) !important;box-shadow:none !important; }
   .hiit-start { background:var(--color-accent) !important;color:var(--color-accent-ink) !important;border-radius:var(--radius-pill) !important;box-shadow:0 5px 0 var(--color-accent-deep),0 10px 22px -10px var(--color-shadow) !important; }
   @media (hover:hover) and (pointer:fine) { button:hover { background-color:var(--color-paper-3) !important; } .hiit-start:hover { background:var(--color-accent) !important;transform:translateY(-2px);box-shadow:0 7px 0 var(--color-accent-deep),0 14px 26px -10px var(--color-shadow) !important; } .hiit-row:hover { background:var(--color-accent-2-soft) !important; } }
+  @media (hover:hover) and (pointer:fine) { .hiit-shuffle[aria-pressed="true"]:hover { background-color:var(--color-accent-2) !important; } }
   .hiit-start:active { transform:translateY(4px);box-shadow:0 1px 0 var(--color-accent-deep),0 4px 10px -8px var(--color-shadow) !important; }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:150ms !important;animation-iteration-count:1 !important;transition-duration:150ms !important; } button:active,.hiit-start:active { transform:none; } }
   ::-webkit-scrollbar { width: 0; height: 0; }
@@ -249,8 +250,17 @@
     <div style="padding:28px 20px 0;display:flex;flex-direction:column;gap:var(--space-3xs);">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xs) var(--space-sm);">
         <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--color-muted);">メニュー</div>
-        <button class="hiit-add" onClick="{{ addExercise }}" style="font-size:13px;font-weight:700;cursor:pointer;padding:8px 12px;">＋ 追加</button>
+        <div style="display:flex;align-items:center;gap:var(--space-xs);">
+          <button class="hiit-shuffle" onClick="{{ toggleShuffle }}" aria-pressed="{{ shufflePressed }}" title="スタートごとに種目の順番をシャッフル" style="font-size:13px;font-weight:700;cursor:pointer;padding:8px 12px;border-radius:var(--radius-pill);border:var(--rule-hairline) solid {{ shuffleBorder }};background:{{ shuffleBg }};color:{{ shuffleColor }};display:flex;align-items:center;gap:var(--space-2xs);">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21 M3 17h3.5c1.4 0 2.4-.5 3.2-1.4 M14.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21 M18 4l3 3-3 3 M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            ランダム
+          </button>
+          <button class="hiit-add" onClick="{{ addExercise }}" style="font-size:13px;font-weight:700;cursor:pointer;padding:8px 12px;">＋ 追加</button>
+        </div>
       </div>
+      <sc-if value="{{ shuffleOn }}">
+        <div style="font-size:12px;font-weight:600;color:var(--color-accent-2);padding:0 var(--space-xs) var(--space-xs);">スタートするたびに、セットごとに順番をシャッフルします</div>
+      </sc-if>
       <div style="display:flex;flex-direction:column;gap:var(--space-xs);">
         <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="4">
           <div class="hiit-row" style="display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);">
@@ -340,21 +350,49 @@ class Component extends DCLogic {
     screen: 'setup',
     workTime: 20, restTime: 10, prepTime: 10, sets: 1,
     exercises: ['腕立て', '腕立て(脇締め)', 'スクワット', '片足スクワット(右)', '片足スクワット(左)', '片足スクワットツイスト(右)', '片足スクワットツイスト(左)', 'バックランジ', 'バックランジニーアップ', 'マウンテンクライマー', 'マウンテンクライマー(ツイスト)', 'バービー', 'ニーアップ'],
-    seq: [], idx: 0, secondsLeft: 0, paused: false,
+    shuffle: false,
+    seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
 
   componentWillUnmount() { clearInterval(this.t); }
 
-  computeSeq(s) {
+  shuffled(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // セットごとの種目順。ランダム時はセットごとにシャッフルし、セットの境目で同じ種目が連続しないようにする
+  makeOrders(s, random) {
+    const ex = s.exercises.length ? s.exercises : ['運動'];
+    const orders = [];
+    for (let set = 0; set < s.sets; set++) {
+      if (!random) { orders.push(ex); continue; }
+      const o = this.shuffled(ex);
+      const prev = orders[set - 1];
+      if (prev && o.length > 1 && o[0] === prev[prev.length - 1]) {
+        const k = 1 + Math.floor(Math.random() * (o.length - 1));
+        [o[0], o[k]] = [o[k], o[0]];
+      }
+      orders.push(o);
+    }
+    return orders;
+  }
+
+  computeSeq(s, orders) {
+    orders = orders || this.makeOrders(s, false);
     const seq = [];
     if (s.prepTime > 0) seq.push({ type: 'prep', label: '準備', name: 'スタート準備', duration: s.prepTime });
-    const ex = s.exercises.length ? s.exercises : ['運動'];
     for (let set = 0; set < s.sets; set++) {
+      const ex = orders[set];
       ex.forEach((name, i) => {
         seq.push({ type: 'work', label: '運動', name, duration: s.workTime });
         const last = set === s.sets - 1 && i === ex.length - 1;
         if (!last && s.restTime > 0) {
-          const nextName = (i + 1 < ex.length) ? ex[i + 1] : ex[0];
+          const nextName = (i + 1 < ex.length) ? ex[i + 1] : orders[set + 1][0];
           seq.push({ type: 'rest', label: '休憩', name: '次：' + nextName, duration: s.restTime });
         }
       });
@@ -369,8 +407,9 @@ class Component extends DCLogic {
 
   start() {
     this.setState(s => {
-      const seq = this.computeSeq(s);
-      return { screen: 'running', seq, idx: 0, secondsLeft: seq[0].duration, paused: false };
+      const setOrders = this.makeOrders(s, s.shuffle);
+      const seq = this.computeSeq(s, setOrders);
+      return { screen: 'running', seq, setOrders, idx: 0, secondsLeft: seq[0].duration, paused: false };
     }, () => this.run());
   }
 
@@ -445,7 +484,9 @@ class Component extends DCLogic {
     }
     const exCount = s.exercises.length || 1;
     const doneInSet = worksDoneSoFar % exCount;
-    const stepBarItems = s.exercises.map((name, i) => {
+    const setIdx = Math.min(Math.floor(worksDoneSoFar / exCount), Math.max(0, s.setOrders.length - 1));
+    const barNames = s.exercises.length ? (s.setOrders[setIdx] || s.exercises) : [];
+    const stepBarItems = barNames.map((name, i) => {
       const shortName = name.length > 7 ? name.substring(0, 6) + '…' : name;
       if (isDone || i < doneInSet) {
         return { name: shortName, trackBg: 'var(--color-accent-3)', fillBg: 'var(--color-accent-3)', fillWidth: '100%', labelColor: 'var(--color-accent-3)', fontWeight: '700' };
@@ -465,6 +506,11 @@ class Component extends DCLogic {
       decRest: () => this.adjust('restTime', -5, 0), incRest: () => this.adjust('restTime', 5, 0, 600),
       decPrep: () => this.adjust('prepTime', -5, 0), incPrep: () => this.adjust('prepTime', 5, 0, 600),
       decSets: () => this.adjust('sets', -1, 1), incSets: () => this.adjust('sets', 1, 1, 20),
+      shuffleOn: s.shuffle, shufflePressed: s.shuffle ? 'true' : 'false',
+      shuffleBg: s.shuffle ? 'var(--color-accent-2)' : 'var(--color-surface)',
+      shuffleBorder: s.shuffle ? 'var(--color-accent-2)' : 'var(--color-rule)',
+      shuffleColor: s.shuffle ? 'var(--color-surface)' : 'var(--color-ink-2)',
+      toggleShuffle: () => this.setState(st => ({ shuffle: !st.shuffle })),
       addExercise: () => this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })),
       start: () => this.start(),
       phaseLabel: cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
