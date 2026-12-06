@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="HIIT">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -53,6 +55,239 @@
   .hiit-start:active { transform:translateY(4px);box-shadow:0 1px 0 var(--color-accent-deep),0 4px 10px -8px var(--color-shadow) !important; }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:150ms !important;animation-iteration-count:1 !important;transition-duration:150ms !important; } button:active,.hiit-start:active { transform:none; } }
   ::-webkit-scrollbar { width: 0; height: 0; }
+
+  .hiit-shell {
+    --color-ink:#221536; --color-ink-2:#493557; --color-muted:#65556f;
+    --color-paper:#fff6ed; --color-paper-2:#f1e7f7; --color-surface:#fffdf9;
+    --color-accent:#ffda32; --color-accent-deep:#241535; --color-accent-ink:#241535;
+    --color-accent-3:#ae164f; --color-accent-3-soft:#ffdeeb; --color-accent-2:#005d70;
+    --color-work-tint:#ff91bc; --color-rest-tint:#81e7df; --color-prep-tint:#ffdc63;
+    --color-success-tint:#c4fb72; --color-success:#355c15; --color-warning:#765000;
+    --color-rule:#d9cada; --radius-card:18px; --radius-input:10px;
+  }
+  .hiit-head {
+    position:relative; isolation:isolate; overflow:hidden; flex-shrink:0;
+    background:var(--color-work-tint); border-bottom:3px solid var(--color-ink);
+  }
+  .hiit-head::before {
+    content:""; position:absolute; z-index:-1; width:160px; height:160px;
+    right:-30px; top:-52px; border-radius:50%; border:3px solid var(--color-ink);
+    background:repeating-radial-gradient(circle,var(--color-accent) 0 8px,var(--color-ink) 9px 11px);
+  }
+  .hiit-wordmark {font:italic 1000 clamp(40px,12vw,58px)/1 system-ui,sans-serif;letter-spacing:-.08em}
+  .hiit-panel,.hiit-row {border:2px solid var(--color-ink) !important}
+  .hiit-panel {box-shadow:4px 4px var(--color-ink) !important}
+  .hiit-row input {min-width:0}
+  .hiit-row > span {color:var(--color-accent-3) !important}
+  .hiit-start {border:2px solid var(--color-ink) !important;box-shadow:0 5px var(--color-ink) !important}
+  .score-ring {background:var(--color-surface);border-radius:50%;box-shadow:6px 7px var(--color-ink)}
+  .score-ring::before {
+    content:""; position:absolute; inset:9%; border-radius:50%;
+    background:repeating-conic-gradient(var(--color-ink) 0 1deg,transparent 1deg 10deg);
+    mask:radial-gradient(closest-side,transparent 94%,black 95%);
+  }
+  .scoreboard[data-phase="done"] .score-ring {
+    background:var(--color-accent);
+    outline:5px double var(--color-ink);
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .scoreboard[data-phase="prep"] .score-ring,.scoreboard[data-phase="rest"] .score-ring {animation:dial-enter .25s ease-out}
+    .scoreboard[data-phase="work"] .score-ring {animation:dial-hit .28s ease-out}
+    .scoreboard[data-phase="done"] .score-ring {animation:dial-win .55s ease-out}
+    @keyframes dial-enter {from {transform:scale(.94)}}
+    @keyframes dial-hit {from {transform:translateY(6px) scale(.96)}}
+    @keyframes dial-win {0% {transform:scale(.85) rotate(-6deg)} 65% {transform:scale(1.04) rotate(2deg)}}
+  }
+  .scoreboard {overflow-y:auto;container-type:inline-size}
+  .score {flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px}
+  .score h2 {font-size:clamp(22px,7cqw,34px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+  .score-number {font:900 clamp(64px,25cqw,108px)/1 system-ui,sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+  .score-number small {font-size:.22em;letter-spacing:0;margin-left:.25em}
+  .score-ring {position:relative;display:grid;place-items:center;width:min(100%,40dvh,320px);aspect-ratio:1;align-self:center;container-type:inline-size}
+  .score-ring svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:5}
+  .score-ring .score-number {font-size:32cqw}
+  .score-ring .score-clock {font-size:24cqw}
+
+  .hiit-head::after {
+    content:"";position:absolute;right:27px;top:12px;width:55px;height:78px;
+    background:#fffdf9;transform:rotate(12deg);pointer-events:none;
+    clip-path:polygon(54% 0,100% 0,66% 39%,95% 39%,13% 100%,36% 53%,5% 53%);
+  }
+  .hiit-start {background:linear-gradient(115deg,#ffdc32 68%,#ffad36 68% 74%,#ffdc32 74% 78%,#ffad36 78%) !important}
+  .score {isolation:isolate;position:relative}
+  .score::before {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(circle,#24153555 1.4px,transparent 1.6px) 0 0/9px 9px;
+    mask:linear-gradient(135deg,black,transparent 33% 68%,black);
+  }
+  .score-ring[data-beat]:not([data-beat=""]) .score-number {color:#ae164f;text-shadow:2px 3px #ffdc32}
+  .score-ring .stage-stamp {
+    position:absolute;bottom:12%;left:50%;transform:translateX(-50%) rotate(-5deg);
+    background:#ffdc32;color:#241535;border:2px solid;border-radius:5px;
+    padding:3px 10px;box-shadow:2px 2px #241535;white-space:nowrap;
+    font:900 clamp(12px,5cqw,18px)/1.2 system-ui,sans-serif;
+  }
+  .scoreboard[data-phase="done"] .score::before {
+    background:repeating-conic-gradient(from 4deg at 50% 50%,transparent 0deg 10deg,#ffda32 11deg 15deg);
+    mask:radial-gradient(ellipse,transparent 25%,black 76%);
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .score-ring[data-beat="3"] .score-number,.score-ring[data-beat="1"] .score-number {animation:beat-left .38s ease-out}
+    .score-ring[data-beat="2"] .score-number {animation:beat-right .38s ease-out}
+    .stage-stamp {animation:stamp-land .38s ease-out}
+    @keyframes beat-left {from {transform:scale(1.17) rotate(-4deg)}}
+    @keyframes beat-right {from {transform:scale(1.17) rotate(4deg)}}
+    @keyframes stamp-land {from {opacity:0;transform:translateX(-50%) scale(1.5) rotate(-12deg)}}
+  }
+
+  body {
+    background-color:#231239;
+    background-image:radial-gradient(#160b28 1.8px,transparent 2px),
+      repeating-linear-gradient(130deg,#35154a 0 56px,#542265 56px 64px,#231239 64px 94px);
+    background-size:9px 9px,auto;
+  }
+  .hiit-shell {box-shadow:0 0 0 4px #241535,0 0 0 8px #ffcc32,0 0 0 13px #ff4e9b}
+  .hiit-head {
+    background:radial-gradient(#ff92cb 1.4px,transparent 1.8px) 0 0/8px 8px,
+      linear-gradient(112deg,#ff4e9b 60%,#9737c9 60%);
+    border-bottom:8px solid;border-image:repeating-linear-gradient(115deg,#241535 0 12px,#ffdc32 12px 24px) 8;
+  }
+  .hiit-wordmark {color:white;text-transform:uppercase;letter-spacing:-.075em;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:3px 4px #241535,5px 7px #ffda32}
+  .hiit-kicker {display:table;background:#241535;color:white;padding:2px 10px;transform:skew(-8deg)}
+  .hiit-panel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#241535 !important}
+  .hiit-panel > div {
+    flex-direction:column;align-items:stretch !important;gap:8px;
+    padding:12px 8px !important;border:0 !important;background:#ffacce;
+  }
+  .hiit-panel > div:nth-child(2) {background:#81e7df}
+  .hiit-panel > div:nth-child(3) {background:#ffda55}
+  .hiit-panel > div:nth-child(4) {background:#ccb1ff}
+  .hiit-panel > div > div {justify-content:center;gap:4px !important}
+  .hiit-panel > div > div > div {min-width:0 !important;flex:1;text-align:center}
+  .hiit-panel button {border:2px solid #241535 !important;border-radius:50% !important;background:#fffdf9 !important;box-shadow:0 3px #241535}
+  @media(max-width:370px) {
+    .hiit-panel {grid-template-columns:1fr}
+    .hiit-panel > div {flex-direction:row}
+  }
+  .score h2 {align-self:flex-start;padding:5px 12px;color:white;background:#241535;
+    box-shadow:4px 4px #ffda32;transform:skew(-5deg)}
+  .score-number {text-shadow:2px 3px #76eee4,4px 5px #ff74b4}
+  .score-ring {outline:3px solid #241535;outline-offset:2px}
+  .scoreboard[data-phase="work"] .score::before {
+    background:repeating-conic-gradient(from 6deg,var(--color-accent-3) 0 2deg,transparent 2deg 12deg);
+    mask:radial-gradient(ellipse,transparent 30%,black 97%);
+  }
+  .finish-shower {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .finish-shower i {
+    position:absolute;left:var(--x);top:var(--y);width:9px;height:18px;
+    background:var(--chip);border:1px solid #241535;transform:rotate(var(--spin));
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .finish-shower i {animation:confetti-drop 1.6s cubic-bezier(.2,.65,.4,1) var(--delay) backwards}
+    @keyframes confetti-drop {
+      from {opacity:0;transform:translateY(-45vh) rotate(0deg)}
+      12% {opacity:1}
+      to {transform:translateY(0) rotate(var(--spin))}
+    }
+  }
+
+  .race-preview,.race-meter {
+    position:relative;isolation:isolate;overflow:hidden;background:#34164f;color:#fff;
+    border:3px solid #241535;border-radius:10px;
+  }
+  .race-preview {
+    height:58px;margin-top:16px;
+    background:radial-gradient(circle at 74% 105%,#ffda32 0 26px,transparent 27px),
+      linear-gradient(#502778,#e94594 85%);
+  }
+  .race-preview::before,.race-meter::before {
+    content:"";position:absolute;inset:25% 0 0;background:#703590;
+    clip-path:polygon(0 70%,10% 28%,16% 59%,25% 19%,35% 78%,46% 52%,55% 81%,65% 37%,73% 78%,88% 10%,100% 68%,100% 100%,0 100%);
+  }
+  .race-preview::after,.race-meter::after {
+    content:"";position:absolute;bottom:0;left:0;right:0;height:7px;
+    background:repeating-linear-gradient(125deg,#ffda32 0 10px,#241535 10px 17px);
+  }
+  .pixel-runner {
+    position:absolute;bottom:8px;left:12px;width:18px;height:22px;
+    background:#7df8e5;filter:drop-shadow(2px 2px #241535);
+    clip-path:polygon(57% 0,88% 0,88% 27%,62% 27%,77% 42%,100% 32%,100% 49%,75% 63%,55% 47%,46% 63%,66% 73%,66% 100%,49% 100%,49% 83%,31% 76%,18% 95%,0 95%,0 81%,12% 81%,25% 58%,39% 37%,26% 37%,14% 50%,2% 42%,19% 23%,46% 23%,57% 28%);
+  }
+  .race-preview .pixel-runner {scale:1.6;transform-origin:bottom left;left:9%}
+  .race-meter {height:40px;flex:none;margin:0 24px 12px}
+  .race-meter::before {opacity:.6}
+  .race-meter .race-fill {position:absolute;bottom:7px;left:0;height:5px;background:#7df8e5}
+  .race-lane {position:absolute;inset:0 24px 0 3px}
+  .race-lane .pixel-runner {transition:left .35s ease-out}
+  .race-flag {position:absolute;right:4px;bottom:7px;width:12px;height:24px;
+    border-left:2px solid white;background:repeating-conic-gradient(#fff 0 25%,#241535 0 50%) top/8px 8px;
+    clip-path:polygon(0 0,100% 0,100% 50%,15% 50%,15% 100%,0 100%)}
+  .race-meter strong {position:absolute;right:22px;top:0;font:900 13px/18px system-ui,sans-serif}
+  .scoreboard[data-finale="yes"] {background:linear-gradient(155deg,#ffda32 0 17%,#ffb53c 40%,#ff7dbb 76%) !important}
+  .scoreboard[data-finale="yes"] .score-ring {box-shadow:5px 6px #241535,0 0 0 10px #ffda32,0 0 0 14px #241535}
+  .scoreboard[data-finale="yes"] .score h2 {transform:rotate(-2deg);box-shadow:4px 4px #7df8e5}
+  @media(prefers-reduced-motion:no-preference) {
+    .race-preview .pixel-runner {animation:runner-arrives .65s ease-out}
+    @keyframes runner-arrives {from {transform:translateX(-35px) rotate(-12deg)}}
+  }
+
+  .stage-intro {
+    --slash:#ffda32; position:relative;isolation:isolate;align-self:stretch;
+    padding:8px 24px 10px 12px;background:#251537;color:#fff;
+    border-left:7px solid var(--slash);box-shadow:0 4px #251537;
+    clip-path:polygon(0 0,100% 0,96% 48%,100% 48%,94% 100%,0 100%);
+  }
+  .stage-intro::after {
+    content:"";position:absolute;z-index:-1;inset:0 0 0 65%;
+    background:repeating-linear-gradient(120deg,transparent 0 9px,var(--slash) 10px 13px);
+    mask:linear-gradient(90deg,transparent,black);
+  }
+  .scoreboard[data-phase="rest"] .stage-intro {--slash:#7df8e5}
+  .stage-intro small {display:block;font:italic 900 13px/1.2 system-ui,sans-serif;color:var(--slash);letter-spacing:.12em}
+  .score .stage-intro h2 {padding:0;margin-top:3px;transform:none;box-shadow:none;background:none;color:white;text-shadow:2px 2px #833569}
+  .hiit-start {position:relative;isolation:isolate;overflow:hidden}
+  .hiit-start::before,.hiit-start::after {
+    content:"";position:absolute;top:50%;width:22px;height:18px;transform:translateY(-50%);
+    background:#241535;clip-path:polygon(0 0,30% 0,59% 50%,30% 100%,0 100%,29% 50%,45% 50%,68% 0,100% 0,70% 50%,100% 100%,68% 100%,45% 50%,29% 50%);
+  }
+  .hiit-start::before {left:8%}
+  .hiit-start::after {right:8%}
+  @media(prefers-reduced-motion:no-preference) {
+    .stage-intro[data-cut="a"] {animation:stage-sweep-a .42s cubic-bezier(.18,.76,.24,1)}
+    .stage-intro[data-cut="b"] {animation:stage-sweep-b .42s cubic-bezier(.18,.76,.24,1)}
+    @keyframes stage-sweep-a {from {transform:translateX(-18%) skewX(-12deg);opacity:.35}}
+    @keyframes stage-sweep-b {from {transform:translateX(14%) skewX(12deg);opacity:.35}}
+    .scoreboard[data-phase="done"] .score::after {
+      content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+      background:repeating-conic-gradient(from 8deg at 50% 50%,transparent 0 16deg,#ff498b 16deg 19deg,transparent 19deg 30deg);
+      mask:radial-gradient(ellipse,transparent 43%,black 46% 53%,transparent 56%);
+      animation:finish-burst .85s ease-out both;
+    }
+    @keyframes finish-burst {from {transform:scale(.5)} to {transform:scale(1.45);opacity:0}}
+  }
+
+  .match-card {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    margin-top:16px;padding:8px 12px;border:3px solid #241535;box-shadow:3px 4px #241535;
+    background:linear-gradient(118deg,#134f76 0 46%,#241535 46% 54%,#ae164f 54%);
+    color:white;text-align:center;font:italic 950 20px/1 system-ui,sans-serif}
+  .match-card b {color:#ffdf39;font-size:32px;transform:rotate(-8deg);text-shadow:2px 2px #241535}
+  .round-hp {height:11px;margin-top:7px;background:#550e35;border:2px solid #170d23;overflow:hidden}
+  .round-hp i {display:block;height:100%;background:repeating-linear-gradient(110deg,transparent 0 15px,#24153566 16px 18px),linear-gradient(#fff293 42%,#ffaa21 43%);transition:width .2s ease-out}
+  .fight-call {
+    position:absolute;z-index:1;left:50%;top:12%;transform:translateX(-50%) rotate(-7deg);
+    font:italic 1000 clamp(18px,12cqw,39px)/1 system-ui,sans-serif;letter-spacing:-.06em;
+    color:#ffdc32;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:3px #241535;
+    text-shadow:2px 3px #241535,4px 5px #ef3067;pointer-events:none;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .fight-call {animation:announce-round .48s cubic-bezier(.12,.78,.25,1)}
+    @keyframes announce-round {
+      0% {opacity:0;transform:translateX(-68%) scale(1.6) rotate(-13deg)}
+      70% {transform:translateX(-48%) scale(.94) rotate(-5deg)}
+    }
+  }
+  .score-next {font-size:15px;font-weight:650}
 </style>
 <script>
 /* HIIT Timer: 引っ張って更新 + 更新検知バナー
@@ -75,9 +310,9 @@
     }
   }
 
-  // タイマー動作中か(running 画面のみに存在するリングSVGで判定)
+  // タイマー動作中か(運動画面のコンテナで判定)
   function isRunning() {
-    return !!document.querySelector('svg[viewBox="0 0 320 320"]');
+    return !!document.querySelector('.scoreboard');
   }
 
   // タッチ対象の最も近いスクロール可能祖先
@@ -175,10 +410,11 @@
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-md);">
         <div>
           <div class="hiit-wordmark">HIIT Timer</div>
-          <div class="hiit-kicker">自分のペースで、強くなる。</div>
+          <div class="hiit-kicker">インターバル設定</div>
         </div>
-        <div class="hiit-mark" aria-hidden="true">HIIT</div>
+
       </div>
+      <div class="match-card"><span>YOU</span><b>VS</b><span>TIMER</span></div>
     </div>
 
     <div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:var(--space-3xs);">
@@ -261,32 +497,44 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
-      <button onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
       <div style="padding:var(--space-xs) var(--space-lg);border-radius:999px;background:{{ phaseColor }};color:var(--color-surface);font-size:15px;font-weight:700;letter-spacing:0.04em;">{{ phaseLabel }}</div>
       <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
     </div>
 
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-lg);padding:0 24px;">
-      <div style="font-size:30px;font-weight:900;text-align:center;line-height:1.15;max-width:330px;">{{ currentName }}</div>
-
-      <div style="position:relative;width:300px;height:300px;">
-        <svg width="300" height="300" viewBox="0 0 320 320" style="display:block;">
-          <circle cx="160" cy="160" r="140" fill="none" stroke="var(--color-shadow-soft)" stroke-width="14"></circle>
-          <circle cx="160" cy="160" r="140" fill="none" stroke="{{ phaseColor }}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ ringCirc }}" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 160 160)"></circle>
-        </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div style="font-family:var(--font-mono);font-weight:600;font-size:96px;line-height:1;color:{{ phaseColor }};letter-spacing:-2px;">{{ displayTime }}</div>
+    <section class="score">
+      <sc-if value="{{ isDone }}">
+        <div class="finish-shower" aria-hidden="true">
+          <sc-for list="{{ confetti }}" as="chip"><i style="{{ chip.style }}"></i></sc-for>
         </div>
+      </sc-if>
+      <div class="stage-intro" data-cut="{{ stageCut }}">
+        <small>{{ stageTitle }}</small>
+        <h2>{{ currentName }}</h2>
+        <sc-if value="{{ isWork }}"><div class="round-hp" role="meter" aria-label="この種目の残り時間" aria-valuenow="{{ hpPercent }}"><i style="width:{{ hpPercent }}%;"></i></div></sc-if>
       </div>
+      <div class="score-ring" data-beat="{{ finalBeat }}">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="var(--color-shadow)"></circle>
+          <circle cx="50" cy="50" r="46" pathLength="100" stroke="var(--color-ink)" stroke-dasharray="100" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 50 50)"></circle>
+        </svg>
+        <sc-if value="{{ showFightCall }}"><strong class="fight-call">{{ fightCall }}</strong></sc-if>
+        <div class="score-number {{ clockClass }}">{{ displayTime }}<small>{{ scoreUnit }}</small></div>
+        <sc-if value="{{ showStamp }}"><span class="stage-stamp">{{ stampLabel }}</span></sc-if>
+      </div>
+      <div class="score-next">{{ nextLabel }}</div>
+    </section>
 
-      <div style="font-size:15px;font-weight:500;color:var(--color-ink-2);text-align:center;min-height:22px;">{{ nextLabel }}</div>
+    <div class="race-meter" role="progressbar" aria-label="運動時間の進捗" aria-valuenow="{{ racePercent }}">
+      <div class="race-fill" style="width:{{ racePercent }}%;"></div>
+      <div class="race-lane"><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
+      <i class="race-flag"></i><strong>{{ racePercent }}%</strong>
     </div>
-
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-sm) var(--space-xs);padding:0 24px 16px;">
       <sc-for list="{{ stepBarItems }}" as="step" hint-placeholder-count="4">
         <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-xs);min-width:0;">
@@ -300,14 +548,14 @@
 
     <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
     <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-xl);padding:0 24px 48px;">
-      <button onClick="{{ prevStep }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="前へ" onClick="{{ prevStep }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="18,5 9,12 18,19" fill="var(--color-ink)"></polygon><rect x="5" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
       </button>
-      <button onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ phaseColor }};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 32px var(--color-shadow),inset 0 1px 0 var(--color-overlay);">
+      <button aria-label="一時停止・再開" onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ phaseColor }};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 32px var(--color-shadow),inset 0 1px 0 var(--color-overlay);">
         <sc-if value="{{ isPlaying }}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.5" fill="var(--color-surface)"></rect></svg></sc-if>
         <sc-if value="{{ isPaused }}"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="var(--color-surface)"></polygon></svg></sc-if>
       </button>
-      <button onClick="{{ skip }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
+      <button aria-label="次へ" onClick="{{ skip }}" style="width:58px;height:58px;border-radius:50%;border:1px solid var(--color-rule);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="24" height="24" viewBox="0 0 24 24"><polygon points="6,5 15,12 6,19" fill="var(--color-ink)"></polygon><rect x="16" y="5" width="3" height="14" rx="1" fill="var(--color-ink)"></rect></svg>
       </button>
     </div>
@@ -315,7 +563,7 @@
 
     <sc-if value="{{ isDone }}">
     <div style="padding:0 24px 48px;">
-      <button onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
+      <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
     </div>
     </sc-if>
 
@@ -333,6 +581,12 @@ class Component extends DCLogic {
     shuffle: false,
     seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
+
+  confetti = Array.from({ length: 32 }, (_, i) => {
+    const colors = ['#ff4995', '#7ceee5', '#ffce30', '#a56aff'];
+    return { style: '--x:' + ((i * 37) % 99) + '%;--y:' + ((i * 23) % 95) +
+      '%;--spin:' + (i * 47) + 'deg;--delay:' + ((i % 7) * 55) + 'ms;--chip:' + colors[i % colors.length] };
+  });
 
   componentWillUnmount() { clearInterval(this.t); }
 
@@ -389,7 +643,7 @@ class Component extends DCLogic {
     this.setState(s => {
       const setOrders = this.makeOrders(s, s.shuffle);
       const seq = this.computeSeq(s, setOrders);
-      return { screen: 'running', seq, setOrders, idx: 0, secondsLeft: seq[0].duration, paused: false };
+      return { screen: 'running', seq, setOrders, knockout: false, idx: 0, secondsLeft: seq[0].duration, paused: false };
     }, () => this.run());
   }
 
@@ -402,7 +656,7 @@ class Component extends DCLogic {
         const ni = s.idx + 1;
         if (ni >= s.seq.length) { clearInterval(this.t); return { secondsLeft: 0 }; }
         const nx = s.seq[ni];
-        if (nx.type === 'done') { clearInterval(this.t); return { idx: ni, secondsLeft: 0 }; }
+        if (nx.type === 'done') { clearInterval(this.t); return { idx: ni, secondsLeft: 0, knockout: true }; }
         return { idx: ni, secondsLeft: nx.duration };
       });
     }, 1000);
@@ -445,9 +699,7 @@ class Component extends DCLogic {
 
     const cur = s.seq[s.idx] || { type: 'prep', label: '準備', name: '', duration: 1 };
     const dur = cur.duration || 1;
-    const circ = 2 * Math.PI * 140;
     const frac = Math.max(0, Math.min(1, s.secondsLeft / dur));
-    const ringOffset = circ * (1 - frac);
 
     const works = s.seq.filter(p => p.type === 'work').length;
     let wi = 0;
@@ -464,6 +716,9 @@ class Component extends DCLogic {
     for (let k = 0; k < s.seq.length && k < s.idx; k++) {
       if (s.seq[k].type === 'work') worksDoneSoFar++;
     }
+    const workProgress = worksDoneSoFar + (cur.type === 'work' ? 1 - frac : 0);
+    const racePercent = isDone ? 100 : Math.min(99, Math.floor(100 * workProgress / Math.max(works, 1)));
+    const finalWork = cur.type === 'work' && wi === works;
     const exCount = s.exercises.length || 1;
     const doneInSet = worksDoneSoFar % exCount;
     const setIdx = Math.min(Math.floor(worksDoneSoFar / exCount), Math.max(0, s.setOrders.length - 1));
@@ -495,10 +750,22 @@ class Component extends DCLogic {
       toggleShuffle: () => this.setState(st => ({ shuffle: !st.shuffle })),
       addExercise: () => this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })),
       start: () => this.start(),
-      phaseLabel: cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
-      displayTime: isDone ? '完了' : fmt(s.secondsLeft),
-      currentName: cur.name, nextLabel, stepBarItems,
-      ringCirc: circ, ringOffset, progressLabel: isDone ? '' : (wi + ' / ' + works),
+      confetti: this.confetti,
+      finalBeat: !s.paused && !isDone && s.secondsLeft <= 3 ? String(s.secondsLeft) : '',
+      showStamp: isDone || cur.type === 'rest',
+      stampLabel: isDone ? 'ALL CLEAR!' : wi + ' 種目クリア！',
+      isWork: cur.type === 'work', hpPercent: Math.round(frac * 100),
+      showFightCall: !s.paused && ((cur.type === 'work' && dur - s.secondsLeft < 2) || (isDone && s.knockout)),
+      fightCall: isDone ? 'K.O.!' : 'FIGHT!',
+      racePercent, finaleMode: finalWork ? 'yes' : '',
+      stageCut: s.idx % 2 ? 'b' : 'a',
+      stageTitle: { prep: 'READY', work: 'ROUND ' + String(wi).padStart(2, '0'), rest: 'RECOVERY', done: 'FINISH' }[cur.type],
+      phaseType: cur.type, phaseLabel: finalWork ? '最終種目' : cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
+      scoreUnit: isDone ? '種目' : s.secondsLeft < 60 ? '秒' : '',
+      displayTime: isDone ? String(works) : fmt(s.secondsLeft),
+      currentName: cur.type === 'rest' ? 'ひと休み' : cur.name, nextLabel, stepBarItems,
+      clockClass: s.secondsLeft >= 60 ? 'score-clock' : '',
+      ringOffset: isDone ? 0 : (1 - frac) * 100, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
     };

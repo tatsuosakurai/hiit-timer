@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIITタイマー｜デザイン比較</title>
+<style>
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 */
+:root{--paper:#f6f6f2;--ink:#20251f;--line:#c9ccc5;--sans:system-ui,sans-serif;--serif:Georgia,serif}
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font:16px var(--sans)}main{max-width:1380px;margin:auto;padding:clamp(16px,4vw,60px)}h1{font-size:clamp(30px,4vw,56px);letter-spacing:-.06em;margin:8px 0 24px}header{border-bottom:1px solid var(--line);padding-bottom:20px}nav{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;font-size:14px;cursor:pointer;padding:8px 16px;border:1px solid var(--line);border-radius:30px;background:transparent;color:inherit}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}h2{margin:24px 0 10px;font-size:19px}.screen{container-type:inline-size;padding:24px;border-radius:18px;min-height:368px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:var(--bg);color:var(--fg)}.track{--bg:#d8f94a;--fg:#182316}.orbit{--bg:#152d32;--fg:#91e6cc;--rim:#355456}.flow{--bg:#eee3d5;--fg:#483029;--rim:#cbad98}.meta,.foot,.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.meta,.foot{font-size:13px;font-weight:650}.meta{border-bottom:1px solid;padding-bottom:12px}.phase{font-weight:800}.digits{font-size:clamp(70px,37cqw,146px);font-weight:850;letter-spacing:-.085em;line-height:1;font-variant-numeric:tabular-nums}.digits small{font-size:.2em;letter-spacing:0}.track .bar{height:12px;background:repeating-linear-gradient(90deg,currentColor 0 7%,transparent 7% 8%);width:var(--progress)}.orbit .dial{margin:auto;width:min(100%,210px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--fg) var(--progress),var(--rim) 0);display:grid;place-items:center}.orbit .core{width:89%;height:89%;border-radius:50%;background:var(--bg);display:grid;place-content:center;text-align:center}.orbit .digits{font-size:72px}.flow .digits{font:64px/1 var(--serif);letter-spacing:-.05em}.flow .item{border-left:2px solid var(--rim);padding:8px 16px;margin-left:5px;position:relative}.flow .item:before{content:'';position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--fg)}.item strong,.item small{display:block}.row{padding:9px 0;border-bottom:1px solid;font-size:14px}.screen h3{margin:4px 0;font-size:26px}.foot{border-top:1px solid;padding-top:12px}article p{font-size:14px;line-height:1.7;margin:10px 0}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style>
+<main><header><small>HIIT タイマー</small><h1>デザインを比べる</h1><nav aria-label="表示する場面"></nav></header><div class="grid">
+<article class="track"><h2>A　スコアボード</h2><div class="screen"></div><p>離れて使う。大きな秒数と帯状の目盛りに視線を集める。</p></article>
+<article class="orbit"><h2>B　リング</h2><div class="screen"></div><p>リズムをつかむ。暗い背景に残り時間の円弧を浮かべる。</p></article>
+<article class="flow"><h2>C　タイムライン</h2><div class="screen"></div><p>次の動きに備える。種目と休憩を進行順にたどる。</p></article>
+</div></main>
+<script>
+const scenes = ['設定','運動','休憩','完了'];
+const nav = document.querySelector('nav');
+for (const scene of scenes) {
+  const button = document.createElement('button');
+  button.textContent = scene;
+  button.onclick = () => show(scene);
+  nav.append(button);
+}
+function show(scene) {
+  for (const button of nav.children) button.setAttribute('aria-pressed',button.textContent === scene);
+  for (const article of document.querySelectorAll('article')) {
+    const rest = scene === '休憩';
+    const setup = scene === '設定';
+    const done = scene === '完了';
+    const name = rest ? 'ひと休み' : '腕立て';
+    const number = setup ? '20' : done ? '13' : rest ? '08' : '15';
+    const digits = '<div class="digits">'+number+'<small> '+(done?'種目':'秒')+'</small></div>';
+    const label = setup ? '運動時間' : done ? '全種目完了' : name;
+    const screen = article.querySelector('.screen');
+    screen.style.setProperty('--progress', setup||done?'100%':rest?'80%':'75%');
+    const meta = '<div class="meta"><span>'+scene+'</span><span>'+ (setup?'1 セット':done?'13 / 13':'1 / 13')+'</span></div>';
+    let center;
+    if (article.classList.contains('track')) {
+      center = '<div><h3>'+label+'</h3>'+digits+'</div><div class="bar"></div>';
+    } else if (article.classList.contains('orbit')) {
+      center = '<div class="dial"><div class="core"><b>'+label+'</b>'+digits+'</div></div>';
+    } else {
+      const items = setup ? ['準備 · 10秒','腕立て · 20秒','休憩 · 10秒'] : done ? ['バービー　✓','ニーアップ　✓','セッション完了'] : rest ? ['腕立て　✓','休憩','腕立て（脇締め）'] : ['腕立て','休憩 · 10秒','腕立て（脇締め）'];
+      center = '<div>'+items.map((item,i)=>'<div class="item"><strong>'+item+'</strong>'+(!done&&!setup&&i===(rest?1:0)?digits:'')+'</div>').join('')+'</div>';
+    }
+    const footer = setup ? '準備 10秒　休憩 10秒' : done ? 'お疲れさまでした' : rest ? '次は腕立て（脇締め）' : '次は休憩 10秒';
+    screen.innerHTML = meta+center+'<div class="foot"><span>'+footer+'</span><span>'+(setup?'開始 ▶':done?'メニューへ':'Ⅱ 一時停止')+'</span></div>';
+  }
+}
+show('運動');
+</script></html>
