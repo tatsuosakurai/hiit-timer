@@ -319,6 +319,74 @@
     .round-call,.round-call::before,.round-call .rc-band,.rc-name,.rc-go {animation:none !important}
     .round-call::before {opacity:0}
   }
+  /* ===== もっと派手に ===== */
+  /* 動く背景(準備・運動・休憩)。最終種目と完了は既存の演出を優先 */
+  .scoreboard:not([data-finale="yes"])[data-phase="work"] {background:linear-gradient(135deg,#ff4e9b,#ff91bc 35%,#c95bff 70%,#ff4e9b) 0 0/300% 300% !important}
+  .scoreboard[data-phase="rest"] {background:linear-gradient(135deg,#5fe0d6,#b4f5ee 40%,#7fb8ff 75%,#5fe0d6) 0 0/300% 300% !important}
+  .scoreboard[data-phase="prep"] {background:linear-gradient(135deg,#ffcf3a,#ffe98a 40%,#ffa94d 75%,#ffcf3a) 0 0/300% 300% !important}
+  @media (prefers-reduced-motion:no-preference) {
+    .scoreboard[data-phase="work"],.scoreboard[data-phase="rest"],.scoreboard[data-phase="prep"] {animation:arena-drift 6s ease-in-out infinite alternate}
+    .scoreboard[data-urgent="yes"] {animation-duration:1s !important}
+    @keyframes arena-drift {0% {background-position:0% 40%} 100% {background-position:100% 60%}}
+  }
+
+  /* ラスト3秒:数字をもっと大きく弾ませ、リングを揺らす */
+  @media (prefers-reduced-motion:no-preference) {
+    .score-ring[data-beat="3"] .score-number,.score-ring[data-beat="1"] .score-number {animation:beat-big-l .55s cubic-bezier(.2,1.6,.4,1)}
+    .score-ring[data-beat="2"] .score-number {animation:beat-big-r .55s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes beat-big-l {from {transform:scale(1.7) rotate(-8deg)}}
+    @keyframes beat-big-r {from {transform:scale(1.7) rotate(8deg)}}
+    .score-ring[data-beat]:not([data-beat=""]) {animation:ring-shake .22s linear infinite}
+    @keyframes ring-shake {0%,100% {translate:0 0} 25% {translate:3px -2px} 75% {translate:-3px 2px}}
+  }
+
+  /* COMBO と煽りメッセージ */
+  .combo-chip {position:absolute;top:3%;left:-3%;z-index:2;padding:2px 12px;white-space:nowrap;background:#241535;color:#ffda32;border:2px solid #241535;border-radius:6px;
+    box-shadow:3px 3px #ff4e9b;transform:rotate(-3deg);font:italic 1000 16px/1.2 system-ui,sans-serif;letter-spacing:.04em}
+  .hype-line {position:absolute;bottom:13%;left:50%;width:max-content;max-width:92%;translate:-50% 0;z-index:2;
+    font:italic 900 clamp(14px,7cqw,22px)/1.2 system-ui,sans-serif;text-align:center;color:#fff;
+    paint-order:stroke fill;-webkit-text-stroke:3px #241535;text-shadow:2px 3px #241535}
+  @media (prefers-reduced-motion:no-preference) {
+    .combo-chip {animation:combo-pump .9s ease-in-out infinite}
+    @keyframes combo-pump {50% {scale:1.12}}
+    .hype-line[data-cut="a"] {animation:hype-in-a .45s cubic-bezier(.2,1.6,.4,1)}
+    .hype-line[data-cut="b"] {animation:hype-in-b .45s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes hype-in-a {from {opacity:0;transform:scale(.4) rotate(-6deg)}}
+    @keyframes hype-in-b {from {opacity:0;transform:scale(.4) rotate(6deg)}}
+  }
+
+  /* 完了:揺れるトロフィー */
+  .ko-trophy {position:absolute;top:-6%;right:-4%;font-size:clamp(44px,18cqw,72px);filter:drop-shadow(3px 4px #241535);pointer-events:none}
+  @media (prefers-reduced-motion:no-preference) {
+    .ko-trophy {animation:trophy-swing 1.3s ease-in-out infinite}
+    @keyframes trophy-swing {0%,100% {transform:rotate(-12deg) scale(1)} 50% {transform:rotate(12deg) scale(1.15)}}
+  }
+  .again-btn {width:100%;border:3px solid #241535 !important;border-radius:999px;background:#ffda32 !important;color:#241535;
+    padding:var(--space-md);font:italic 1000 21px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px #241535 !important}
+  .again-btn:active {transform:translateY(5px);box-shadow:0 1px #241535 !important}
+
+  /* 紙吹雪(JS で body 直下に生成) */
+  .confetti-layer {position:fixed;inset:0;pointer-events:none;z-index:8999;overflow:hidden}
+  .confetti-layer i {position:absolute;top:-24px;display:block;border:1px solid #241535;animation:cf-fall linear forwards}
+  .confetti-layer.burst i {top:45%;animation:cf-burst .9s cubic-bezier(.15,.8,.3,1) forwards}
+  @keyframes cf-fall {to {transform:translate(var(--dx),112vh) rotate(var(--r))}}
+  @keyframes cf-burst {0% {transform:translate(0,0)} 100% {transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);opacity:0}}
+
+  /* 設定画面:スタートボタンの鼓動と光、ランダムオン時の揺れ */
+  .start-shine {position:absolute;inset:-20% auto -20% -40%;width:30%;z-index:-1;pointer-events:none;
+    background:linear-gradient(100deg,transparent,#ffffffcc,transparent);transform:skewX(-18deg)}
+  @media (prefers-reduced-motion:no-preference) {
+    .hiit-start {animation:start-pulse 2.2s ease-in-out infinite}
+    @keyframes start-pulse {50% {scale:1.03}}
+    .start-shine {animation:start-sweep 2.6s ease-in-out infinite}
+    @keyframes start-sweep {0%,55% {left:-40%} 100% {left:130%}}
+    .hiit-shuffle[aria-pressed="true"] {animation:shuffle-wiggle .5s ease-out}
+    @keyframes shuffle-wiggle {25% {rotate:-8deg;scale:1.12} 60% {rotate:6deg}}
+    [data-shuffle="true"] .hiit-row {animation:row-jiggle .55s ease-out both}
+    [data-shuffle="true"] .hiit-row:nth-child(odd) {animation-delay:40ms}
+    [data-shuffle="true"] .hiit-row:nth-child(3n) {animation-delay:90ms}
+    @keyframes row-jiggle {30% {translate:10px} 55% {translate:-7px} 80% {translate:3px}}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -505,7 +573,7 @@
       <sc-if value="{{ shuffleOn }}">
         <div style="font-size:12px;font-weight:600;color:var(--color-accent-2);padding:0 var(--space-xs) var(--space-xs);">スタートするたびに、セットごとに順番をシャッフルします</div>
       </sc-if>
-      <div style="display:flex;flex-direction:column;gap:var(--space-xs);">
+      <div data-shuffle="{{ shufflePressed }}" style="display:flex;flex-direction:column;gap:var(--space-xs);">
         <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="4">
           <div class="hiit-row" style="display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);">
             <span style="font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--color-rule);min-width:18px;">{{ row.num }}</span>
@@ -522,6 +590,7 @@
       <button class="hiit-start" onClick="{{ start }}" style="width:100%;min-height:62px;border:none;padding:var(--space-lg);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--space-sm);">
         <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"></polygon></svg>
         スタート<span style="opacity:0.7;font-weight:500;font-size:14px;">・ {{ estLabel }}</span>
+        <span class="start-shine" aria-hidden="true"></span>
       </button>
     </div>
 
@@ -529,7 +598,7 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
@@ -561,6 +630,9 @@
         <sc-if value="{{ showFightCall }}"><strong class="fight-call">{{ fightCall }}</strong></sc-if>
         <div class="score-number {{ clockClass }}">{{ displayTime }}<small>{{ scoreUnit }}</small></div>
         <sc-if value="{{ showStamp }}"><span class="stage-stamp">{{ stampLabel }}</span></sc-if>
+        <sc-if value="{{ isDone }}"><span class="ko-trophy" aria-hidden="true">🏆</span></sc-if>
+        <sc-if value="{{ showCombo }}"><span class="combo-chip">🔥 {{ combo }} COMBO</span></sc-if>
+        <sc-if value="{{ showHype }}"><div class="hype-line" data-cut="{{ stageCut }}">{{ hypeLabel }}</div></sc-if>
       </div>
       <div class="score-next">{{ nextLabel }}</div>
     </section>
@@ -597,7 +669,8 @@
     </sc-if>
 
     <sc-if value="{{ isDone }}">
-    <div style="padding:0 24px 48px;">
+    <div style="display:flex;flex-direction:column;gap:var(--space-sm);padding:0 24px 48px;">
+      <button class="again-btn" onClick="{{ again }}">🔁 もう一回！</button>
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:100%;border:none;border-radius:18px;background:var(--color-success);color:var(--color-surface);padding:var(--space-lg);font-size:18px;font-weight:700;font-family:var(--font-body);cursor:pointer;box-shadow:0 8px 22px var(--color-success-tint);">メニューに戻る</button>
     </div>
     </sc-if>
@@ -714,9 +787,34 @@ class Component extends DCLogic {
     this.rcTimer = setTimeout(() => el.remove(), 1800);
   }
 
-  // フェーズに入った瞬間の演出・音・振動
-  enter(seq, idx) {
+  // 紙吹雪。burst = 種目クリア時に中央から弾ける小さい版
+  confettiFx(burst) {
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer' + (burst ? ' burst' : '');
+    const colors = ['#ff4995', '#7ceee5', '#ffce30', '#a56aff', '#fffdf9'];
+    const n = burst ? 40 : 140;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('i');
+      let pos;
+      if (burst) {
+        const a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 170;
+        pos = 'left:50%;--dx:' + Math.cos(a) * d + 'px;--dy:' + Math.sin(a) * d + 'px;';
+      } else {
+        pos = 'left:' + Math.random() * 100 + '%;--dx:' + (Math.random() - 0.5) * 220 + 'px;animation-duration:' + (2.2 + Math.random() * 2) + 's;animation-delay:' + Math.random() * 0.6 + 's;';
+      }
+      el.style.cssText = pos + 'width:' + (7 + Math.random() * 6) + 'px;height:' + (10 + Math.random() * 10) + 'px;background:' + colors[i % colors.length] + ';--r:' + (Math.random() * 1080 - 540) + 'deg;';
+      layer.appendChild(el);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), burst ? 1300 : 5200);
+  }
+
+  // フェーズに入った瞬間の演出・音・振動。cleared = 運動を時間いっぱいやり切って進んだとき
+  enter(seq, idx, cleared) {
     const cur = seq[idx]; if (!cur) return;
+    if (cleared) this.confettiFx(true);
+    if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
     if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
     if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); }
@@ -802,7 +900,7 @@ class Component extends DCLogic {
     const nx = s.seq[ni];
     if (nx.type === 'done') { clearInterval(this.t); this.setState({ idx: ni, secondsLeft: 0, knockout: true }); }
     else this.setState({ idx: ni, secondsLeft: nx.duration });
-    this.enter(s.seq, ni);
+    this.enter(s.seq, ni, s.seq[s.idx].type === 'work');
   }
 
   togglePause() { this.setState(s => ({ paused: !s.paused })); }
@@ -829,8 +927,21 @@ class Component extends DCLogic {
 
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
-    const rc = document.querySelector('.round-call'); if (rc) rc.remove();
+    document.querySelectorAll('.round-call,.confetti-layer').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
+  }
+
+  hype(s, cur) {
+    if (cur.type === 'rest') {
+      const praise = ['ナイスファイト！', 'いい汗かいてる！', '深呼吸して次へ！', 'その調子！', '完璧なフォーム！', '強くなってる！'];
+      return praise[Math.floor(s.idx / 2) % praise.length];
+    }
+    if (cur.type === 'done') return 'やりきった！最高！';
+    if (cur.type !== 'work') return '';
+    if (s.secondsLeft <= 3) return 'ラスト' + s.secondsLeft + '秒！ぶちかませ！';
+    if (!s.seq.slice(s.idx + 1).some(p => p.type === 'work')) return '全部出し切れ！';
+    const lines = ['いいぞ、その調子！', 'フォーム意識！', 'まだまだいける！', '呼吸を止めるな！', '限界の先へ！', '最高にアツい！', 'キミならできる！', '今日イチの動き！'];
+    return lines[s.idx % lines.length];
   }
 
   renderVals() {
@@ -918,6 +1029,9 @@ class Component extends DCLogic {
       clockClass: s.secondsLeft >= 60 ? 'score-clock' : '',
       ringOffset: isDone ? 0 : (1 - frac) * 100, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
+      urgent: (!s.paused && !isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'yes' : '',
+      hypeLabel: this.hype(s, cur), showHype: cur.type === 'work', combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2,
+      again: () => this.start(),
       soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '効果音をオフにする' : '効果音をオンにする',
       toggleSound: () => { this.audio(); this.setState(st => ({ sound: !st.sound })); },
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
