@@ -288,6 +288,38 @@
     }
   }
   .score-next {font-size:15px;font-weight:650}
+
+  /* ===== 種目切り替えの割り込み演出(JS で body 直下に生成) ===== */
+  .round-call {position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;
+    display:grid;place-items:center;animation:rc-life 1.7s linear forwards}
+  .round-call::before {content:"";position:absolute;inset:0;background:#fffdf9;animation:rc-flash .35s ease-out forwards}
+  .round-call .rc-band {position:relative;width:140%;padding:22px 0 26px;transform:rotate(-8deg);
+    background:radial-gradient(#ff92cb 1.4px,transparent 1.8px) 0 0/8px 8px,linear-gradient(112deg,#ff4e9b 58%,#9737c9 58%);
+    border-block:8px solid #241535;box-shadow:0 0 0 6px #ffda32,0 18px 0 6px #24153566;
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+    animation:rc-slide 1.7s cubic-bezier(.12,.78,.25,1) forwards}
+  .round-call[data-final="yes"] .rc-band {background:radial-gradient(#ffe98a 1.4px,transparent 1.8px) 0 0/8px 8px,linear-gradient(112deg,#ffb53c 58%,#ae164f 58%)}
+  .round-call .rc-band::after {content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+    background:repeating-linear-gradient(115deg,#241535 0 12px,#ffdc32 12px 24px)}
+  .rc-kicker {display:inline-block;padding:4px 14px;background:#241535;color:#ffda32;transform:skew(-10deg);
+    font:italic 1000 clamp(16px,5.5vw,24px)/1 system-ui,sans-serif;letter-spacing:.12em}
+  .rc-name {max-width:min(80vw,344px);color:#fff;overflow-wrap:anywhere;
+    font:italic 1000 var(--rc-size,56px)/1.05 system-ui,sans-serif;letter-spacing:-.04em;
+    paint-order:stroke fill;-webkit-text-stroke:5px #241535;text-shadow:4px 5px #241535,7px 9px #ffda32;
+    animation:rc-punch .5s cubic-bezier(.2,1.6,.4,1) .12s both}
+  .rc-go {white-space:nowrap;color:#ffdc32;font:italic 1000 clamp(26px,10vw,46px)/1 system-ui,sans-serif;letter-spacing:-.04em;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:3px 4px #241535,5px 7px #ef3067;
+    animation:rc-go .4s cubic-bezier(.2,1.6,.4,1) .55s both}
+  @keyframes rc-life {0%,82% {opacity:1} 100% {opacity:0}}
+  @keyframes rc-flash {0% {opacity:.95} 100% {opacity:0}}
+  @keyframes rc-slide {0% {translate:110% 0} 18% {translate:-3% 0} 26%,80% {translate:0 0} 100% {translate:-120% 0}}
+  @keyframes rc-punch {0% {scale:2.4;opacity:0} 100% {scale:1;opacity:1}}
+  @keyframes rc-go {0% {scale:3;opacity:0;rotate:-14deg} 100% {scale:1;opacity:1;rotate:-6deg}}
+  @media (prefers-reduced-motion:reduce) {
+    .round-call,.round-call::before,.round-call .rc-band,.rc-name,.rc-go {animation:none !important}
+    .round-call::before {opacity:0}
+  }
+  .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
 /* HIIT Timer: 引っ張って更新 + 更新検知バナー
@@ -504,7 +536,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
       <div style="padding:var(--space-xs) var(--space-lg);border-radius:999px;background:{{ phaseColor }};color:var(--color-surface);font-size:15px;font-weight:700;letter-spacing:0.04em;">{{ phaseLabel }}</div>
-      <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
+      <div style="display:flex;align-items:center;gap:var(--space-xs);">
+        <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
+        <button class="sound-toggle" onClick="{{ toggleSound }}" aria-label="{{ soundAria }}" aria-pressed="{{ soundPressed }}">{{ soundIcon }}</button>
+      </div>
     </div>
 
     <section class="score">
@@ -578,7 +613,7 @@ class Component extends DCLogic {
     screen: 'setup',
     workTime: 20, restTime: 10, prepTime: 10, sets: 1,
     exercises: ['腕立て', '腕立て(脇締め)', 'スクワット', '片足スクワット(右)', '片足スクワット(左)', '片足スクワットツイスト(右)', '片足スクワットツイスト(左)', 'バックランジ', 'バックランジニーアップ', 'マウンテンクライマー', 'マウンテンクライマー(ツイスト)', 'バービー', 'ニーアップ'],
-    shuffle: false,
+    shuffle: false, sound: true,
     seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
 
@@ -588,7 +623,106 @@ class Component extends DCLogic {
       '%;--spin:' + (i * 47) + 'deg;--delay:' + ((i % 7) * 55) + 'ms;--chip:' + colors[i % colors.length] };
   });
 
-  componentWillUnmount() { clearInterval(this.t); }
+  componentWillUnmount() { clearInterval(this.t); this.releaseWake(); }
+
+  // ===== 画面スリープ防止(Screen Wake Lock API。未対応ブラウザでは何もしない) =====
+  async requestWake() {
+    if (!('wakeLock' in navigator)) return;
+    if (!this.onVis) {
+      this.onVis = () => {
+        const s = this.state;
+        if (document.visibilityState === 'visible' && s.screen === 'running' && (s.seq[s.idx] || {}).type !== 'done') this.requestWake();
+      };
+      document.addEventListener('visibilitychange', this.onVis);
+    }
+    if (this.wake && !this.wake.released) return;
+    try { this.wake = await navigator.wakeLock.request('screen'); } catch (e) { this.wake = null; }
+  }
+
+  releaseWake() {
+    const w = this.wake; this.wake = null;
+    if (w && !w.released) w.release().catch(() => {});
+  }
+
+  // ===== 効果音(Web Audio) =====
+  audio() {
+    try {
+      if (!this.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ac = new AC(); }
+      if (this.ac.state === 'suspended') this.ac.resume();
+      return this.ac;
+    } catch (e) { return null; }
+  }
+
+  tone(freq, at, dur, type, vol, toFreq) {
+    const ac = this.ac, t = ac.currentTime + at;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  noise(at, dur, vol) {
+    const ac = this.ac, t = ac.currentTime + at;
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(ac.destination); src.start(t);
+  }
+
+  sfx(kind) {
+    if (!this.state.sound || !this.audio()) return;
+    if (kind === 'count') this.tone(880, 0, 0.12, 'square', 0.07);
+    if (kind === 'round') {
+      this.noise(0, 0.35, 0.35);
+      this.tone(140, 0, 0.35, 'sine', 0.5, 45);
+      this.tone(220, 0.08, 0.45, 'sawtooth', 0.06, 1100);
+      [523, 659, 784].forEach(f => this.tone(f, 0.58, 0.45, 'square', 0.06));
+    }
+    if (kind === 'rest') { this.tone(784, 0, 0.18, 'sine', 0.15); this.tone(523, 0.14, 0.4, 'sine', 0.15); }
+    if (kind === 'done') {
+      this.noise(0, 0.4, 0.3);
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.1 + i * 0.12, 0.2, 'square', 0.07));
+    }
+  }
+
+  // ===== 種目切り替えの割り込み演出 =====
+  roundCall(seq, idx) {
+    const cur = seq[idx];
+    if (!cur || cur.type !== 'work') return;
+    let n = 0, total = 0;
+    seq.forEach((p, k) => { if (p.type === 'work') { total++; if (k <= idx) n++; } });
+    const final = n === total && total > 1;
+    const old = document.querySelector('.round-call'); if (old) old.remove();
+    const el = document.createElement('div');
+    el.className = 'round-call'; el.setAttribute('aria-hidden', 'true');
+    if (final) el.dataset.final = 'yes';
+    const band = document.createElement('div'); band.className = 'rc-band';
+    const kicker = document.createElement('div'); kicker.className = 'rc-kicker';
+    kicker.textContent = final ? 'FINAL ROUND' : 'ROUND ' + String(n).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    const name = document.createElement('div'); name.className = 'rc-name'; name.textContent = cur.name;
+    // 1行に収まるなら1行、無理なら2行に収まる大きさにする
+    const avail = Math.min(window.innerWidth, 430) * 0.8, len = Math.max(3, cur.name.length);
+    const one = Math.floor(avail / len);
+    name.style.setProperty('--rc-size', Math.max(30, Math.min(84, one >= 40 ? one : Math.floor(avail * 2 / len))) + 'px');
+    const go = document.createElement('div'); go.className = 'rc-go'; go.textContent = final ? 'LAST FIGHT!' : 'GO!!';
+    band.append(kicker, name, go); el.append(band);
+    document.body.appendChild(el);
+    clearTimeout(this.rcTimer);
+    this.rcTimer = setTimeout(() => el.remove(), 1800);
+  }
+
+  // フェーズに入った瞬間の演出・音・振動
+  enter(seq, idx) {
+    const cur = seq[idx]; if (!cur) return;
+    if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
+    if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
+    if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); }
+  }
+
+  buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
   shuffled(arr) {
     const a = [...arr];
@@ -640,47 +774,64 @@ class Component extends DCLogic {
   }
 
   start() {
+    this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
+    this.requestWake();
     this.setState(s => {
       const setOrders = this.makeOrders(s, s.shuffle);
       const seq = this.computeSeq(s, setOrders);
       return { screen: 'running', seq, setOrders, knockout: false, idx: 0, secondsLeft: seq[0].duration, paused: false };
-    }, () => this.run());
+    }, () => { this.enter(this.state.seq, 0); this.run(); });
   }
 
   run() {
     clearInterval(this.t);
-    this.t = setInterval(() => {
-      this.setState(s => {
-        if (s.paused) return null;
-        if (s.secondsLeft > 1) return { secondsLeft: s.secondsLeft - 1 };
-        const ni = s.idx + 1;
-        if (ni >= s.seq.length) { clearInterval(this.t); return { secondsLeft: 0 }; }
-        const nx = s.seq[ni];
-        if (nx.type === 'done') { clearInterval(this.t); return { idx: ni, secondsLeft: 0, knockout: true }; }
-        return { idx: ni, secondsLeft: nx.duration };
-      });
-    }, 1000);
+    this.t = setInterval(() => this.tick(), 1000);
+  }
+
+  tick() {
+    const s = this.state;
+    if (s.paused || s.screen !== 'running') return;
+    if (s.secondsLeft > 1) {
+      const n = s.secondsLeft - 1;
+      this.setState({ secondsLeft: n });
+      if (n <= 3) this.sfx('count');
+      return;
+    }
+    const ni = s.idx + 1;
+    if (ni >= s.seq.length) { clearInterval(this.t); this.setState({ secondsLeft: 0 }); return; }
+    const nx = s.seq[ni];
+    if (nx.type === 'done') { clearInterval(this.t); this.setState({ idx: ni, secondsLeft: 0, knockout: true }); }
+    else this.setState({ idx: ni, secondsLeft: nx.duration });
+    this.enter(s.seq, ni);
   }
 
   togglePause() { this.setState(s => ({ paused: !s.paused })); }
 
   skip() {
-    this.setState(s => {
-      const ni = Math.min(s.idx + 1, s.seq.length - 1);
-      const nx = s.seq[ni];
-      if (nx.type === 'done') clearInterval(this.t);
-      return { idx: ni, secondsLeft: nx.duration };
-    });
+    const s = this.state;
+    const ni = Math.min(s.idx + 1, s.seq.length - 1);
+    if (ni === s.idx) return;
+    const nx = s.seq[ni];
+    if (nx.type === 'done') clearInterval(this.t);
+    this.setState({ idx: ni, secondsLeft: nx.duration });
+    this.enter(s.seq, ni);
   }
 
   prev() {
     this.setState(s => {
       const pi = Math.max(s.idx - 1, 0);
       return { idx: pi, secondsLeft: s.seq[pi].duration };
-    }, () => { if (this.state.seq[this.state.idx] && this.state.seq[this.state.idx].type !== 'done') this.run(); });
+    }, () => {
+      const cur = this.state.seq[this.state.idx];
+      if (cur && cur.type !== 'done') { this.requestWake(); this.run(); if (cur.type === 'work') this.roundCall(this.state.seq, this.state.idx); }
+    });
   }
 
-  stop() { clearInterval(this.t); this.t = null; this.setState({ screen: 'setup', paused: false }); }
+  stop() {
+    clearInterval(this.t); this.t = null; this.releaseWake();
+    const rc = document.querySelector('.round-call'); if (rc) rc.remove();
+    this.setState({ screen: 'setup', paused: false });
+  }
 
   renderVals() {
     const s = this.state;
@@ -767,6 +918,8 @@ class Component extends DCLogic {
       clockClass: s.secondsLeft >= 60 ? 'score-clock' : '',
       ringOffset: isDone ? 0 : (1 - frac) * 100, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
+      soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '効果音をオフにする' : '効果音をオンにする',
+      toggleSound: () => { this.audio(); this.setState(st => ({ sound: !st.sound })); },
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
     };
   }
