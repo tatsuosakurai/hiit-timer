@@ -519,6 +519,40 @@
     .fever-call,.fv-band,.fv-band b {animation:none !important}
     .fever-call::before {display:none}
   }
+  /* ヒットストップ: やり切った瞬間に画面が一瞬止まって反転し、そのあと揺れが減衰する */
+  .scoreboard.hitstop {animation:hs-freeze .52s linear}
+  @keyframes hs-freeze {
+    0% {filter:invert(1) contrast(1.4);scale:1.045}
+    7% {filter:invert(1) contrast(1.4);scale:1.045}
+    8% {filter:none;scale:1.03}
+    26% {filter:none;scale:1.03;translate:0 0}
+    34% {scale:1;translate:-9px 4px} 44% {translate:8px -4px} 54% {translate:-6px 3px}
+    66% {translate:4px -2px} 80% {translate:-2px 1px} 100% {translate:0 0;filter:none;scale:1}}
+  /* 当たった瞬間のインパクトフレーム(集中線＋白黒フラッシュ。JS で body 直下に生成) */
+  .impact-frame {position:fixed;inset:0;z-index:8996;pointer-events:none;overflow:hidden;animation:if-life .42s steps(1,end) forwards}
+  .impact-frame::before {content:"";position:absolute;inset:-30%;
+    background:repeating-conic-gradient(from var(--spin,0deg),#241535 0 2.2deg,transparent 2.2deg 7deg);
+    -webkit-mask:radial-gradient(circle at 50% 42%,transparent 0 24%,#000 46%);mask:radial-gradient(circle at 50% 42%,transparent 0 24%,#000 46%)}
+  .impact-frame::after {content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fffdf9 0 16%,#ffda32 30%,transparent 62%);mix-blend-mode:screen;animation:if-glow .42s ease-out forwards}
+  @keyframes if-life {0% {opacity:1} 30% {opacity:1;transform:scale(1.08)} 60% {opacity:.55;transform:scale(1.16)} 100% {opacity:0}}
+  @keyframes if-glow {0% {opacity:1} 100% {opacity:0}}
+  /* ラスト3秒、数字を画面いっぱいに叩きつける(色ずれ付き。JS で body 直下に生成) */
+  .count-slam {position:fixed;inset:0;z-index:8995;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+  .count-slam b {grid-area:1/1;position:relative;color:#ffda32;font:italic 1000 min(78vw,62vh)/1 system-ui,sans-serif;letter-spacing:-.04em;isolation:isolate;
+    paint-order:stroke fill;-webkit-text-stroke:min(3vw,22px) #241535;animation:cs-slam .9s cubic-bezier(.2,.9,.3,1) forwards}
+  .count-slam b::before,.count-slam b::after {content:attr(data-n);position:absolute;inset:0;z-index:-1;-webkit-text-stroke:0;animation:cs-split .9s ease-out forwards}
+  .count-slam b::before {color:#7ceee5;--sx:-1}
+  .count-slam b::after {color:#ff4e9b;--sx:1}
+  .count-slam[data-n="1"] b {color:#ff4e9b}
+  .count-slam::before {content:"";position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,218,50,.5) 0 4deg,transparent 4deg 14deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 22%,#000 60%);mask:radial-gradient(circle,transparent 0 22%,#000 60%);animation:cs-lines .9s ease-out forwards}
+  @keyframes cs-slam {0% {scale:2.8;opacity:0;filter:blur(8px)} 14% {scale:.92;opacity:.95;filter:blur(0)} 22% {scale:1.04} 30% {scale:1} 62% {opacity:.85} 100% {scale:.8;opacity:0}}
+  @keyframes cs-split {0% {translate:calc(var(--sx) * 24px) 0;opacity:.9} 30% {translate:calc(var(--sx) * 6px) 0;opacity:.7} 100% {translate:0 0;opacity:0}}
+  @keyframes cs-lines {0% {opacity:0;rotate:0deg} 14% {opacity:1} 100% {opacity:0;rotate:12deg}}
+  @media (prefers-reduced-motion:reduce) {
+    .scoreboard.hitstop {animation:none !important}
+    .impact-frame,.count-slam {display:none !important}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -891,6 +925,8 @@ class Component extends DCLogic {
     if (kind === 'rest') { this.tone(784, 0, 0.18, 'sine', 0.15); this.tone(523, 0.14, 0.4, 'sine', 0.15); }
     if (kind === 'hit') { this.noise(0, 0.04, 0.05); this.tone(n ? 260 : 190, 0, 0.07, 'sine', 0.13, 90); }
     if (kind === 'fever') [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, i * 0.06, 0.16, 'sawtooth', 0.05));
+    if (kind === 'impact') { this.noise(0, 0.12, 0.32); this.tone(95, 0, 0.28, 'sine', 0.55, 38); }
+    if (kind === 'slam') { this.noise(0, 0.06, 0.18); this.tone(n === 1 ? 70 : 85, 0, 0.22, 'sine', 0.45, 35); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1000,6 +1036,30 @@ class Component extends DCLogic {
     setTimeout(() => el.remove(), 900);
   }
 
+  // ヒットストップ＋インパクトフレーム。やり切った瞬間に画面を一瞬止め、反転と集中線で「当たった」感を出す
+  impactFx() {
+    this.sfx('impact');
+    if (this.reducedMotion()) return;
+    const sb = document.querySelector('.scoreboard');
+    if (sb) { sb.classList.remove('hitstop'); void sb.offsetWidth; sb.classList.add('hitstop'); clearTimeout(this.hsTimer); this.hsTimer = setTimeout(() => sb.classList.remove('hitstop'), 560); }
+    document.querySelectorAll('.impact-frame').forEach(el => el.remove());
+    const el = document.createElement('div'); el.className = 'impact-frame'; el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--spin', Math.floor(Math.random() * 7) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 460);
+  }
+
+  // ラスト3秒、数字を画面いっぱいに叩きつける
+  countFx(n) {
+    this.sfx('slam', n);
+    if (this.reducedMotion()) return;
+    document.querySelectorAll('.count-slam').forEach(el => el.remove());
+    const el = document.createElement('div'); el.className = 'count-slam'; el.setAttribute('aria-hidden', 'true'); el.dataset.n = String(n);
+    const b = document.createElement('b'); b.textContent = String(n); b.dataset.n = String(n);
+    el.appendChild(b); document.body.appendChild(el);
+    setTimeout(() => el.remove(), 920);
+  }
+
   // 3連続でやり切ったときの FEVER 突入カットイン
   feverFx() {
     document.querySelectorAll('.fever-call').forEach(el => el.remove());
@@ -1026,7 +1086,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1065,7 +1125,7 @@ class Component extends DCLogic {
   // フェーズに入った瞬間の演出・音・振動。cleared = 運動を時間いっぱいやり切って進んだとき
   enter(seq, idx, cleared) {
     const cur = seq[idx]; if (!cur) return;
-    if (cleared) { this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
+    if (cleared) { this.impactFx(); this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
     if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
@@ -1150,8 +1210,8 @@ class Component extends DCLogic {
     if (s.secondsLeft > 1) {
       const n = s.secondsLeft - 1;
       this.setState({ secondsLeft: n });
-      if (n <= 3) this.sfx('count'); else if (working) this.sfx('hit', fever);
-      if (working) this.hitFx(pts, fever);
+      if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); } else if (working) this.sfx('hit', fever);
+      if (working && n > 3) this.hitFx(pts, fever);
       return;
     }
     const ni = s.idx + 1;
@@ -1194,7 +1254,7 @@ class Component extends DCLogic {
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
