@@ -1,6 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
 <!-- 角丸は付けない。iOS がホーム画面で自前のマスクをかけるので、付けると二重に削れて地が透ける。 -->
-<rect width="180" height="180" fill="#FF5065"/>
-<circle cx="90" cy="90" r="46" fill="none" stroke="#FDFCF6" stroke-width="13" opacity="0.3"/>
-<circle cx="90" cy="90" r="46" fill="none" stroke="#FDFCF6" stroke-width="13" stroke-linecap="round" stroke-dasharray="202.3 86.8" transform="rotate(-90 90 90)"/>
+<!-- 実行画面と同じ格闘ゲーム風: 紫 #241535・黄 #ffda32・ピンク #ff4e9b・シアン #7ceee5、太い縁取り -->
+<defs>
+  <radialGradient id="bg" cx="50%" cy="50%" r="72%">
+    <stop offset="0" stop-color="#ff4e9b"/>
+    <stop offset="0.55" stop-color="#b8287a"/>
+    <stop offset="1" stop-color="#241535"/>
+  </radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffdf9" stop-opacity="0.95"/>
+    <stop offset="0.45" stop-color="#ffda32" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#ffda32" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="180" height="180" fill="url(#bg)"/>
+<!-- 集中線(放射状のビーム) -->
+<g transform="translate(90 90)" fill="#ffda32" opacity="0.55">
+  <g id="ray"><polygon points="-5,-130 5,-130 0,0"/></g>
+  <use href="#ray" transform="rotate(15)"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(45)"/>
+  <use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(75)"/><use href="#ray" transform="rotate(90)"/>
+  <use href="#ray" transform="rotate(105)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(135)"/>
+  <use href="#ray" transform="rotate(150)"/><use href="#ray" transform="rotate(165)"/><use href="#ray" transform="rotate(180)"/>
+  <use href="#ray" transform="rotate(195)"/><use href="#ray" transform="rotate(210)"/><use href="#ray" transform="rotate(225)"/>
+  <use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(255)"/><use href="#ray" transform="rotate(270)"/>
+  <use href="#ray" transform="rotate(285)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(315)"/>
+  <use href="#ray" transform="rotate(330)"/><use href="#ray" transform="rotate(345)"/>
+</g>
+<circle cx="90" cy="90" r="70" fill="url(#glow)"/>
+<!-- タイマーリング: 紫の太縁 → ピンクの残り → 黄色の進み -->
+<circle cx="90" cy="90" r="50" fill="#fffdf9" stroke="#241535" stroke-width="24"/>
+<circle cx="90" cy="90" r="50" fill="none" stroke="#ff4e9b" stroke-width="13"/>
+<circle cx="90" cy="90" r="50" fill="none" stroke="#ffda32" stroke-width="13" stroke-linecap="round" stroke-dasharray="230 84.2" transform="rotate(-90 90 90)"/>
+<circle cx="90" cy="90" r="36" fill="#fffdf9" stroke="#241535" stroke-width="4"/>
+<!-- 中央の稲妻(ピンクのずれ影＋黄＋紫の縁) -->
+<polygon points="98,52 68,96 86,96 78,130 112,80 93,80 104,52" fill="#ff4e9b" transform="translate(5 4)"/>
+<polygon points="98,52 68,96 86,96 78,130 112,80 93,80 104,52" fill="#ffda32" stroke="#241535" stroke-width="5" stroke-linejoin="round"/>
+<!-- キラッ -->
+<g fill="#fffdf9" stroke="#241535" stroke-width="2.5" stroke-linejoin="round">
+  <polygon points="146,22 150,34 162,38 150,42 146,54 142,42 130,38 142,34"/>
+  <polygon points="30,128 33,137 42,140 33,143 30,152 27,143 18,140 27,137"/>
+</g>
+<circle cx="154" cy="140" r="5" fill="#7ceee5" stroke="#241535" stroke-width="2.5"/>
+<circle cx="28" cy="40" r="4" fill="#ffda32" stroke="#241535" stroke-width="2.5"/>
 </svg>

@@ -21,6 +21,19 @@ HIIT タイマーは iPhone のホーム画面に追加して使うが、アイ�
 - **名前**: `apple-mobile-web-app-title` で「HIIT」。
 - **対象**: iPhone。Android 向けの Web App Manifest は入れていない。
 
+## 2026-12-08 改訂: 派手な絵柄に変更
+
+実行画面の格闘ゲーム風デザインに合わせて描き直した。
+
+- 地はピンクから紫へのグラデーションに、黄色の集中線とグロー。
+- 紫の太縁のタイマーリング(進みは黄、残りはピンク)と、中央に黄色の稲妻(ピンクのずれ影付き)。
+- 四隅にキラッと光る星と丸。
+- 色は実行画面と同じ 紫 `#241535`・黄 `#ffda32`・ピンク `#ff4e9b`・シアン `#7ceee5`。
+- PNG の透過除去の背景色は `#241535`。
+
+rsvg-convert が無い環境では、Playwright の Chromium で 180×180 のビューポートに
+`icon.svg` を開いてスクリーンショットを撮り、下の magick(または convert)で透過を消す。
+
 ## ファイル
 
 - `icon.svg`: 元絵。角丸は付けない(iOS が自前のマスクをかけるため)。
@@ -31,7 +44,7 @@ HIIT タイマーは iPhone のホーム画面に追加して使うが、アイ�
 
 ```sh
 rsvg-convert -w 180 -h 180 icon.svg -o /tmp/icon-raw.png
-magick /tmp/icon-raw.png -background '#FF5065' -alpha remove -alpha off -strip apple-touch-icon.png
+magick /tmp/icon-raw.png -background '#241535' -alpha remove -alpha off -strip apple-touch-icon.png
 ```
 
 ## タグの設置場所
