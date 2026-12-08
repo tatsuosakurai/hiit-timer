@@ -27,6 +27,7 @@
   <use href="#ray" transform="rotate(330)"/><use href="#ray" transform="rotate(345)"/>
 </g>
 <circle cx="90" cy="90" r="70" fill="url(#glow)"/>
+<g transform="translate(90 78) scale(0.9) translate(-90 -90)">
 <!-- タイマーリング: 紫の太縁 → ピンクの残り → 黄色の進み -->
 <circle cx="90" cy="90" r="50" fill="#fffdf9" stroke="#241535" stroke-width="24"/>
 <circle cx="90" cy="90" r="50" fill="none" stroke="#ff4e9b" stroke-width="13"/>
@@ -35,11 +36,21 @@
 <!-- 中央の稲妻(ピンクのずれ影＋黄＋紫の縁) -->
 <polygon points="98,52 68,96 86,96 78,130 112,80 93,80 104,52" fill="#ff4e9b" transform="translate(5 4)"/>
 <polygon points="98,52 68,96 86,96 78,130 112,80 93,80 104,52" fill="#ffda32" stroke="#241535" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<!-- HIIT の帯(少し傾けた格闘ゲームのタイトル風) -->
+<g transform="rotate(-8 90 140)">
+  <rect x="14" y="120" width="152" height="40" fill="#241535" transform="translate(4 4)"/>
+  <rect x="14" y="120" width="152" height="40" fill="#ff4e9b" stroke="#241535" stroke-width="4"/>
+  <text x="90" y="153" text-anchor="middle" font-family="'Inter Display','Inter','Helvetica Neue',Arial,sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2"
+    fill="#7ceee5" transform="translate(3 2) skewX(-12)" style="transform-box:fill-box;transform-origin:center">HIIT</text>
+  <text x="90" y="153" text-anchor="middle" font-family="'Inter Display','Inter','Helvetica Neue',Arial,sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2"
+    fill="#ffda32" stroke="#241535" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" transform="skewX(-12)" style="transform-box:fill-box;transform-origin:center">HIIT</text>
+</g>
 <!-- キラッ -->
 <g fill="#fffdf9" stroke="#241535" stroke-width="2.5" stroke-linejoin="round">
   <polygon points="146,22 150,34 162,38 150,42 146,54 142,42 130,38 142,34"/>
-  <polygon points="30,128 33,137 42,140 33,143 30,152 27,143 18,140 27,137"/>
+  <polygon points="24,64 27,73 36,76 27,79 24,88 21,79 12,76 21,73"/>
 </g>
-<circle cx="154" cy="140" r="5" fill="#7ceee5" stroke="#241535" stroke-width="2.5"/>
+<circle cx="160" cy="92" r="5" fill="#7ceee5" stroke="#241535" stroke-width="2.5"/>
 <circle cx="28" cy="40" r="4" fill="#ffda32" stroke="#241535" stroke-width="2.5"/>
 </svg>
