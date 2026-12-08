@@ -604,7 +604,6 @@
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
-      <div style="padding:var(--space-xs) var(--space-lg);border-radius:999px;background:{{ phaseColor }};color:var(--color-surface);font-size:15px;font-weight:700;letter-spacing:0.04em;">{{ phaseLabel }}</div>
       <div style="display:flex;align-items:center;gap:var(--space-xs);">
         <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
         <button class="sound-toggle" onClick="{{ toggleSound }}" aria-label="{{ soundAria }}" aria-pressed="{{ soundPressed }}">{{ soundIcon }}</button>
