@@ -387,6 +387,138 @@
     [data-shuffle="true"] .hiit-row:nth-child(3n) {animation-delay:90ms}
     @keyframes row-jiggle {30% {translate:10px} 55% {translate:-7px} 80% {translate:3px}}
   }
+  /* ===== 判定ポップ・ラスト3秒の警告フチ・リザルトのランク発表 ===== */
+  /* 種目をやり切った瞬間の判定(JS で body 直下に生成) */
+  .judge-pop {position:fixed;left:50%;top:17%;z-index:9001;pointer-events:none;translate:-50% -50%;
+    display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;animation:jp-life 1.2s linear forwards}
+  .judge-pop::before {content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;
+    border:7px solid #ffda32;box-shadow:0 0 0 3px #241535,inset 0 0 0 3px #241535;animation:jp-ring .65s ease-out forwards}
+  .judge-pop b {position:relative;display:block;white-space:nowrap;rotate:-6deg;color:#fff;
+    font:italic 1000 clamp(34px,13vw,58px)/1 system-ui,sans-serif;letter-spacing:-.05em;
+    paint-order:stroke fill;-webkit-text-stroke:5px #241535;text-shadow:3px 4px #241535,6px 8px #ff4e9b;
+    animation:jp-slam .42s cubic-bezier(.2,1.7,.4,1) both}
+  .judge-pop[data-grade="2"] b {color:#7ceee5}
+  .judge-pop[data-grade="3"] b {color:#ffda32}
+  .judge-pop[data-grade="4"] b,.judge-pop[data-grade="5"] b {color:#ffda32;text-shadow:3px 4px #241535,6px 8px #ff4e9b,9px 12px #7ceee5}
+  .judge-pop[data-grade="5"] b {font-size:clamp(38px,15vw,68px)}
+  .judge-pop small {position:relative;padding:3px 12px;background:#241535;color:#ffda32;transform:skew(-10deg);white-space:nowrap;
+    font:italic 1000 clamp(14px,5vw,20px)/1.1 system-ui,sans-serif;letter-spacing:.06em;box-shadow:3px 3px #ff4e9b;
+    animation:jp-slam .4s cubic-bezier(.2,1.7,.4,1) .12s both}
+  .judge-pop i {position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;background:var(--c,#ffda32);
+    clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);
+    filter:drop-shadow(1px 2px #241535);animation:jp-star .75s cubic-bezier(.15,.8,.3,1) forwards}
+  @keyframes jp-life {0%,75% {opacity:1} 100% {opacity:0;translate:-50% -110%}}
+  @keyframes jp-slam {0% {scale:3;opacity:0} 100% {scale:1;opacity:1}}
+  @keyframes jp-ring {0% {scale:.3;opacity:1} 100% {scale:9;opacity:0}}
+  @keyframes jp-star {0% {transform:translate(0,0) scale(.3)} 100% {transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.1);opacity:0}}
+
+  /* ラスト3秒:画面のフチが1秒ごとに脈打つ(遠くからでも分かる) */
+  @media (prefers-reduced-motion:no-preference) {
+    .scoreboard[data-urgent="yes"] {animation-name:arena-drift,edge-alarm;animation-timing-function:ease-in-out,ease-out;animation-direction:alternate,normal}
+    @keyframes edge-alarm {
+      0% {box-shadow:inset 0 0 0 12px #ffda32,inset 0 0 0 17px #241535,inset 0 0 70px 34px #ff2e6e}
+      70%,100% {box-shadow:inset 0 0 0 0 #ffda3200,inset 0 0 0 0 #24153500,inset 0 0 0 0 #ff2e6e00}
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .scoreboard[data-urgent="yes"] {box-shadow:inset 0 0 0 8px #ffda32,inset 0 0 0 12px #241535}
+  }
+
+  /* 完了:スコアが駆け上がってからランクが叩きつけられる(JS で body 直下に生成) */
+  .result-call {position:fixed;inset:0;z-index:9002;pointer-events:none;overflow:hidden;display:grid;place-items:center;
+    background:#241535cc;animation:rs-life 4s linear forwards}
+  .result-call::before {content:"";position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;
+    background:repeating-conic-gradient(#ff4e9b40 0 8deg,transparent 8deg 16deg);animation:rs-spin 14s linear infinite}
+  .result-call[data-rank="S"]::before {background:repeating-conic-gradient(#ffda3238 0 8deg,transparent 8deg 16deg)}
+  .rs-box {position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-bottom:8vh}
+  .rs-kicker {padding:4px 18px;background:#ffda32;color:#241535;transform:skew(-10deg);border:3px solid #241535;box-shadow:4px 4px #ff4e9b;
+    font:italic 1000 clamp(20px,7vw,30px)/1 system-ui,sans-serif;letter-spacing:.16em;animation:jp-slam .35s cubic-bezier(.2,1.6,.4,1) both}
+  .rs-clear {color:#7ceee5;font:italic 900 clamp(15px,5vw,20px)/1.2 system-ui,sans-serif;letter-spacing:.06em}
+  .rs-score {color:#fff;font:italic 1000 clamp(34px,12vw,54px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:3px 4px #ff4e9b}
+  .rs-score small {display:block;font-size:.34em;letter-spacing:.3em;color:#ffda32;-webkit-text-stroke:0;text-shadow:none}
+  .rs-rank {position:relative;opacity:0;color:#ff4e9b;font:italic 1000 min(56vw,34vh,240px)/.95 system-ui,sans-serif;
+    paint-order:stroke fill;-webkit-text-stroke:12px #241535;text-shadow:6px 8px #241535,11px 14px #ffda32;padding:0 .18em}
+  .result-call[data-rank="S"] .rs-rank {color:#ffda32;text-shadow:6px 8px #241535,11px 14px #ff4e9b,16px 20px #7ceee5}
+  .result-call[data-rank="B"] .rs-rank {color:#7ceee5}
+  .result-call[data-rank="C"] .rs-rank {color:#fffdf9}
+  .rs-rank::after {content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;
+    border:8px solid #fffdf9;opacity:0;pointer-events:none}
+  .rs-tag {opacity:0;padding:5px 16px;background:#fffdf9;color:#241535;border:3px solid #241535;box-shadow:4px 4px #7ceee5;rotate:-3deg;
+    font:italic 1000 clamp(17px,6vw,26px)/1.1 system-ui,sans-serif;white-space:nowrap}
+  .result-call.show .rs-rank {opacity:1;animation:rs-slam .5s cubic-bezier(.2,1.5,.4,1) both}
+  .result-call.show .rs-rank::after {animation:jp-ring .7s ease-out forwards}
+  .result-call.show .rs-tag {opacity:1;animation:jp-slam .4s cubic-bezier(.2,1.6,.4,1) .25s both}
+  .result-call.show .rs-box {animation:rs-shake .32s linear}
+  .result-call.show .rs-score {color:#ffda32}
+  @keyframes rs-life {0%,90% {opacity:1} 100% {opacity:0}}
+  @keyframes rs-spin {to {rotate:360deg}}
+  @keyframes rs-slam {0% {scale:5;opacity:0;rotate:-24deg} 60% {scale:.9;opacity:1;rotate:-6deg} 100% {scale:1;rotate:-8deg}}
+  @keyframes rs-shake {0%,100% {translate:0 0} 20% {translate:-9px 6px} 40% {translate:8px -6px} 60% {translate:-6px -4px} 80% {translate:5px 4px}}
+  /* 完了画面に残るランクバッジ */
+  .rank-badge {position:absolute;top:-4%;left:-5%;z-index:2;display:flex;align-items:center;gap:6px;padding:2px 12px 2px 10px;white-space:nowrap;
+    background:#241535;color:#fff;border:3px solid #241535;border-radius:8px;box-shadow:4px 4px #ff4e9b;rotate:-8deg;
+    font:italic 1000 clamp(13px,6cqw,20px)/1 system-ui,sans-serif;letter-spacing:.08em}
+  .rank-badge b {color:#ffda32;font-size:2.3em;line-height:1;letter-spacing:0;text-shadow:2px 3px #ff4e9b}
+  @media (prefers-reduced-motion:no-preference) {
+    .rank-badge {animation:badge-land .45s cubic-bezier(.2,1.6,.4,1) 3.7s backwards}
+    @keyframes badge-land {from {opacity:0;scale:2.6;rotate:14deg}}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .judge-pop,.judge-pop b,.judge-pop small,.result-call,.result-call::before,.rs-kicker,.rs-box,.rs-rank,.rs-tag {animation:none !important}
+    .judge-pop::before,.rs-rank::after {display:none}
+    .result-call.show .rs-rank {rotate:-8deg}
+  }
+  /* ===== FEVER タイム・1秒ごとのヒット加点・常時スコア表示 ===== */
+  .live-score {display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;white-space:nowrap;
+    font:italic 1000 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:2px 3px #241535}
+  .live-score small {font-size:10px;line-height:1;letter-spacing:.32em;color:#241535;-webkit-text-stroke:0;text-shadow:none}
+  .scoreboard[data-fever="yes"] .live-score {color:#ffda32;text-shadow:2px 3px #ff4e9b}
+  /* 3連続でやり切ると FEVER:虹のストライプ背景、リングの虹ハロー、得点2倍 */
+  .scoreboard[data-fever="yes"][data-phase="work"]:not([data-finale="yes"]) {
+    background:linear-gradient(#ffffff4d,#ffffff4d),repeating-linear-gradient(115deg,#ff4e9b 0 44px,#ffda32 44px 88px,#7ceee5 88px 132px,#c95bff 132px 176px) 0 0/300% 300% !important}
+  .scoreboard[data-fever="yes"] .score-ring::after {content:"";position:absolute;inset:-16px;border-radius:50%;z-index:-1;pointer-events:none;
+    background:conic-gradient(#ff4e9b,#ffda32,#7ceee5,#c95bff,#ff4e9b);
+    mask:radial-gradient(closest-side,transparent calc(100% - 15px),black calc(100% - 14px))}
+  .fever-badge {position:absolute;top:-5%;right:-4%;z-index:2;padding:4px 12px;white-space:nowrap;color:#241535;
+    border:3px solid #241535;border-radius:8px;rotate:7deg;box-shadow:4px 4px #241535;
+    background:linear-gradient(90deg,#ff4e9b,#ffda32,#7ceee5,#c95bff,#ff4e9b) 0 0/200% 100%;
+    font:italic 1000 clamp(15px,7cqw,24px)/1.1 system-ui,sans-serif;letter-spacing:.02em}
+  @media (prefers-reduced-motion:no-preference) {
+    .scoreboard[data-fever="yes"] .score-ring::after {animation:fever-hue 1.4s linear infinite}
+    @keyframes fever-hue {to {filter:hue-rotate(360deg)}}
+    .fever-badge {animation:fever-slide 1.2s linear infinite,combo-pump .6s ease-in-out infinite}
+    @keyframes fever-slide {to {background-position:200% 0}}
+  }
+  /* FEVER 突入のカットイン(JS で body 直下に生成) */
+  .fever-call {position:fixed;inset:0;z-index:9001;pointer-events:none;overflow:hidden;animation:rc-life 1.6s linear forwards}
+  .fever-call::before {content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,#ff4e9b 0 44px,#ffda32 44px 88px,#7ceee5 88px 132px,#c95bff 132px 176px);
+    animation:fv-flash .75s ease-out forwards}
+  .fv-band {position:absolute;left:-20%;right:-20%;top:60%;padding:12px 0 16px;rotate:5deg;text-align:center;
+    background:#241535;border-block:7px solid #ffda32;box-shadow:0 0 0 6px #241535,0 0 0 12px #ff4e9b;
+    animation:rc-slide 1.6s cubic-bezier(.12,.78,.25,1) forwards}
+  .fv-band b {display:block;white-space:nowrap;color:#ffda32;font:italic 1000 clamp(40px,15vw,68px)/1 system-ui,sans-serif;letter-spacing:-.04em;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:3px 4px #ff4e9b,6px 8px #7ceee5;
+    animation:rc-punch .45s cubic-bezier(.2,1.6,.4,1) .15s both}
+  .fv-band small {display:block;margin-top:4px;color:#fff;font:italic 1000 clamp(16px,6vw,26px)/1 system-ui,sans-serif;letter-spacing:.14em}
+  @keyframes fv-flash {0% {opacity:.92} 100% {opacity:0}}
+  /* 運動中、1秒ごとにリングのまわりで弾けるヒット加点(JS で body 直下に生成) */
+  .hit-pop {position:fixed;z-index:8990;pointer-events:none;translate:-50% -50%;display:grid;place-items:center;animation:hp-life .85s ease-out forwards}
+  .hit-pop::before {content:"";grid-area:1/1;width:64px;height:64px;background:#ffda32;
+    clip-path:polygon(50% 0,61% 27%,85% 15%,73% 39%,100% 50%,73% 61%,85% 85%,61% 73%,50% 100%,39% 73%,15% 85%,27% 61%,0 50%,27% 39%,15% 15%,39% 27%);
+    animation:hp-burst .4s ease-out forwards}
+  .hit-pop b {grid-area:1/1;rotate:var(--rot,-6deg);color:#fff;white-space:nowrap;font:italic 1000 26px/1 system-ui,sans-serif;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:2px 3px #ff4e9b}
+  .hit-pop[data-fever="yes"] b {font-size:36px;color:#ffda32;text-shadow:2px 3px #ff4e9b,4px 6px #7ceee5}
+  .hit-pop[data-fever="yes"]::before {width:92px;height:92px;background:#ff4e9b}
+  @keyframes hp-life {0% {opacity:0;scale:.4} 15% {opacity:1;scale:1.3} 30% {scale:1} 70% {opacity:1} 100% {opacity:0;translate:-50% calc(-50% - 48px)}}
+  @keyframes hp-burst {0% {scale:.2;opacity:1} 100% {scale:1.6;opacity:0}}
+  @media (prefers-reduced-motion:reduce) {
+    .fever-call,.fv-band,.fv-band b {animation:none !important}
+    .fever-call::before {display:none}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -598,12 +730,13 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" data-fever="{{ feverMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
+      <div class="live-score" aria-hidden="true"><small>SCORE</small>{{ scoreLabel }}</div>
       <div style="display:flex;align-items:center;gap:var(--space-xs);">
         <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
         <button class="sound-toggle" onClick="{{ toggleSound }}" aria-label="{{ soundAria }}" aria-pressed="{{ soundPressed }}">{{ soundIcon }}</button>
@@ -630,6 +763,8 @@
         <div class="score-number {{ clockClass }}">{{ displayTime }}<small>{{ scoreUnit }}</small></div>
         <sc-if value="{{ showStamp }}"><span class="stage-stamp">{{ stampLabel }}</span></sc-if>
         <sc-if value="{{ isDone }}"><span class="ko-trophy" aria-hidden="true">🏆</span></sc-if>
+        <sc-if value="{{ isDone }}"><span class="rank-badge">RANK <b>{{ rank }}</b></span></sc-if>
+        <sc-if value="{{ fever }}"><span class="fever-badge" aria-hidden="true">FEVER ×2</span></sc-if>
         <sc-if value="{{ showCombo }}"><span class="combo-chip">🔥 {{ combo }} COMBO</span></sc-if>
         <sc-if value="{{ showHype }}"><div class="hype-line" data-cut="{{ stageCut }}">{{ hypeLabel }}</div></sc-if>
       </div>
@@ -744,7 +879,7 @@ class Component extends DCLogic {
     src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(ac.destination); src.start(t);
   }
 
-  sfx(kind) {
+  sfx(kind, n) {
     if (!this.state.sound || !this.audio()) return;
     if (kind === 'count') this.tone(880, 0, 0.12, 'square', 0.07);
     if (kind === 'round') {
@@ -754,6 +889,18 @@ class Component extends DCLogic {
       [523, 659, 784].forEach(f => this.tone(f, 0.58, 0.45, 'square', 0.06));
     }
     if (kind === 'rest') { this.tone(784, 0, 0.18, 'sine', 0.15); this.tone(523, 0.14, 0.4, 'sine', 0.15); }
+    if (kind === 'hit') { this.noise(0, 0.04, 0.05); this.tone(n ? 260 : 190, 0, 0.07, 'sine', 0.13, 90); }
+    if (kind === 'fever') [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, i * 0.06, 0.16, 'sawtooth', 0.05));
+    if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
+    if (kind === 'judge') {
+      const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
+      this.tone(f, 0, 0.09, 'triangle', 0.14); this.tone(f * 1.5, 0.08, 0.24, 'triangle', 0.14);
+    }
+    if (kind === 'rank') {
+      this.noise(0, 0.3, 0.35);
+      this.tone(120, 0, 0.4, 'sine', 0.5, 40);
+      [659, 831, 988, 1319].forEach(f => this.tone(f, 0.04, 0.65, 'square', 0.05));
+    }
     if (kind === 'done') {
       this.noise(0, 0.4, 0.3);
       [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.1 + i * 0.12, 0.2, 'square', 0.07));
@@ -809,14 +956,120 @@ class Component extends DCLogic {
     setTimeout(() => layer.remove(), burst ? 1300 : 5200);
   }
 
+  reducedMotion() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  // 種目をやり切った瞬間の判定ポップ。連続でやり切るほど格が上がり、5連ごとに特大になる
+  judgeFx(streak) {
+    const milestone = streak > 0 && streak % 5 === 0;
+    const grade = milestone ? 5 : Math.min(streak, 4);
+    document.querySelectorAll('.judge-pop').forEach(el => el.remove());
+    const el = document.createElement('div');
+    el.className = 'judge-pop'; el.setAttribute('aria-hidden', 'true'); el.dataset.grade = String(grade);
+    const b = document.createElement('b');
+    b.textContent = milestone ? streak + ' COMBO!!' : ['NICE!', 'GREAT!', 'EXCELLENT!', 'PERFECT!!'][grade - 1];
+    const sub = document.createElement('small');
+    sub.textContent = '+' + (1000 + streak * 100) + (streak >= 2 && !milestone ? '  ×' + streak : '');
+    el.append(b, sub);
+    if (!this.reducedMotion()) {
+      const colors = ['#ffda32', '#ff4e9b', '#7ceee5', '#fffdf9'], n = 6 + grade * 2;
+      for (let i = 0; i < n; i++) {
+        const st = document.createElement('i'), a = (i / n) * Math.PI * 2 + Math.random() * 0.5, d = 90 + Math.random() * 80 + grade * 12;
+        st.style.cssText = '--c:' + colors[i % colors.length] + ';--dx:' + Math.cos(a) * d + 'px;--dy:' + Math.sin(a) * d * 0.7 + 'px;--r:' + (Math.random() * 540 - 270) + 'deg;';
+        el.appendChild(st);
+      }
+    }
+    document.body.appendChild(el);
+    this.sfx('judge', streak);
+    setTimeout(() => el.remove(), 1250);
+  }
+
+  // 運動中の1秒ごとの加点。リングのまわりのどこかで弾ける
+  hitFx(pts, fever) {
+    if (this.reducedMotion()) return;
+    const ring = document.querySelector('.score-ring'); if (!ring) return;
+    const r = ring.getBoundingClientRect();
+    // 上下は種目名や次の案内に重なるので、左右の弧に出す
+    const side = Math.random() < 0.5 ? 0 : Math.PI, a = side + (Math.random() - 0.5) * 1.5;
+    const x = Math.max(60, Math.min(window.innerWidth - 60, r.left + r.width * (0.5 + Math.cos(a) * 0.5)));
+    const y = r.top + r.height * (0.5 + Math.sin(a) * 0.5);
+    const el = document.createElement('div');
+    el.className = 'hit-pop'; el.setAttribute('aria-hidden', 'true'); if (fever) el.dataset.fever = 'yes';
+    el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--rot:' + (Math.random() * 24 - 12) + 'deg;';
+    const b = document.createElement('b'); b.textContent = '+' + pts; el.appendChild(b);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  // 3連続でやり切ったときの FEVER 突入カットイン
+  feverFx() {
+    document.querySelectorAll('.fever-call').forEach(el => el.remove());
+    const el = document.createElement('div'); el.className = 'fever-call'; el.setAttribute('aria-hidden', 'true');
+    const band = document.createElement('div'); band.className = 'fv-band';
+    const b = document.createElement('b'); b.textContent = 'FEVER TIME!!';
+    const sub = document.createElement('small'); sub.textContent = 'SCORE ×2';
+    band.append(b, sub); el.append(band);
+    document.body.appendChild(el);
+    this.sfx('fever'); this.buzz([30, 30, 30, 30, 120]);
+    setTimeout(() => el.remove(), 1700);
+  }
+
+  // やり切った種目の割合でランクを決める(スキップすると下がる)
+  rankOf(seq) {
+    const works = seq.filter(p => p.type === 'work').length || 1;
+    const r = Math.min(this.clearedN || 0, works) / works;
+    return r >= 1 ? 'S' : r >= 0.7 ? 'A' : r >= 0.4 ? 'B' : 'C';
+  }
+
+  // 完了時のリザルト:スコアが駆け上がり、最後にランクが叩きつけられる
+  resultFx(seq) {
+    const works = seq.filter(p => p.type === 'work').length || 1;
+    const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
+    const score = this.score || 0;
+    const reduce = this.reducedMotion();
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop').forEach(el => el.remove());
+    const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
+    const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
+    const box = mk('rs-box', '');
+    const sc = mk('rs-score', ''), label = document.createElement('small'), num = document.createElement('span');
+    label.textContent = 'SCORE'; sc.append(label, num);
+    const fmt = v => String(Math.round(v)).padStart(6, '0');
+    num.textContent = fmt(0);
+    const tag = { S: 'PERFECT CLEAR!!', A: 'GREAT FIGHT!', B: 'NICE FIGHT!', C: '次はリベンジ！' }[rank];
+    box.append(mk('rs-kicker', 'RESULT'), mk('rs-clear', n + ' / ' + works + ' 種目やり切った'), sc, mk('rs-rank', rank), mk('rs-tag', tag));
+    el.append(box);
+    document.body.appendChild(el);
+    const reveal = () => {
+      num.textContent = fmt(score); el.classList.add('show');
+      this.sfx('rank'); this.buzz([40, 30, 220]);
+      if (rank === 'S' || rank === 'A') this.confettiFx(true);
+    };
+    if (reduce) reveal();
+    else {
+      const t0 = performance.now(); let last = -1;
+      const step = now => {
+        if (!el.isConnected) return;
+        const k = Math.min(1, (now - t0 - 450) / 950);
+        if (k >= 0) {
+          num.textContent = fmt(score * (1 - Math.pow(1 - k, 3)));
+          const q = Math.floor(k * 12);
+          if (q !== last) { last = q; this.sfx('tick'); }
+        }
+        if (k < 1) requestAnimationFrame(step); else reveal();
+      };
+      requestAnimationFrame(step);
+    }
+    clearTimeout(this.rsTimer);
+    this.rsTimer = setTimeout(() => el.remove(), reduce ? 2800 : 4100);
+  }
+
   // フェーズに入った瞬間の演出・音・振動。cleared = 運動を時間いっぱいやり切って進んだとき
   enter(seq, idx, cleared) {
     const cur = seq[idx]; if (!cur) return;
-    if (cleared) this.confettiFx(true);
+    if (cleared) { this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
     if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
-    if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); }
+    if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); this.resultFx(seq); }
   }
 
   buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -871,6 +1124,9 @@ class Component extends DCLogic {
   }
 
   start() {
+    this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
+    clearTimeout(this.rsTimer);
+    document.querySelectorAll('.result-call,.judge-pop').forEach(el => el.remove());
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
     this.setState(s => {
@@ -888,15 +1144,25 @@ class Component extends DCLogic {
   tick() {
     const s = this.state;
     if (s.paused || s.screen !== 'running') return;
+    // 運動中は1秒ごとに加点(FEVER 中は2倍)
+    const working = s.seq[s.idx] && s.seq[s.idx].type === 'work', fever = (this.streak || 0) >= 3, pts = fever ? 200 : 100;
+    if (working) this.score = (this.score || 0) + pts;
     if (s.secondsLeft > 1) {
       const n = s.secondsLeft - 1;
       this.setState({ secondsLeft: n });
-      if (n <= 3) this.sfx('count');
+      if (n <= 3) this.sfx('count'); else if (working) this.sfx('hit', fever);
+      if (working) this.hitFx(pts, fever);
       return;
     }
     const ni = s.idx + 1;
     if (ni >= s.seq.length) { clearInterval(this.t); this.setState({ secondsLeft: 0 }); return; }
     const nx = s.seq[ni];
+    if (s.seq[s.idx].type === 'work') {
+      this.clearedN = (this.clearedN || 0) + 1; this.streak = (this.streak || 0) + 1;
+      this.bestStreak = Math.max(this.bestStreak || 0, this.streak);
+      this.score += 1000 + this.streak * 100; // やり切りボーナス(判定ポップの表示と同じ額)
+      if (nx.type === 'done' && this.rankOf(s.seq) === 'S') this.score += 5000;
+    }
     if (nx.type === 'done') { clearInterval(this.t); this.setState({ idx: ni, secondsLeft: 0, knockout: true }); }
     else this.setState({ idx: ni, secondsLeft: nx.duration });
     this.enter(s.seq, ni, s.seq[s.idx].type === 'work');
@@ -909,6 +1175,7 @@ class Component extends DCLogic {
     const ni = Math.min(s.idx + 1, s.seq.length - 1);
     if (ni === s.idx) return;
     const nx = s.seq[ni];
+    if (s.seq[s.idx].type === 'work') this.streak = 0; // 途中で飛ばすと連続記録は途切れる
     if (nx.type === 'done') clearInterval(this.t);
     this.setState({ idx: ni, secondsLeft: nx.duration });
     this.enter(s.seq, ni);
@@ -926,7 +1193,8 @@ class Component extends DCLogic {
 
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
-    document.querySelectorAll('.round-call,.confetti-layer').forEach(el => el.remove());
+    clearTimeout(this.rsTimer);
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
@@ -1030,7 +1298,9 @@ class Component extends DCLogic {
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
       urgent: (!s.paused && !isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'yes' : '',
       hypeLabel: this.hype(s, cur), showHype: cur.type === 'work', combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2,
-      again: () => this.start(),
+      again: () => this.start(), rank: this.rankOf(s.seq),
+      scoreLabel: String(this.score || 0).padStart(6, '0'),
+      fever: !isDone && (this.streak || 0) >= 3, feverMode: (!isDone && (this.streak || 0) >= 3) ? 'yes' : '',
       soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '効果音をオフにする' : '効果音をオンにする',
       toggleSound: () => { this.audio(); this.setState(st => ({ sound: !st.sound })); },
       togglePause: () => this.togglePause(), skip: () => this.skip(), prevStep: () => this.prev(), stop: () => this.stop(),
