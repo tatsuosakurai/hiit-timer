@@ -644,6 +644,45 @@
     .next-card[data-phase="rest"],.next-card[data-phase="prep"] {animation:nc-in .4s cubic-bezier(.2,.9,.3,1.3)}
     @keyframes nc-in {0% {translate:110% 0;opacity:0}}
   }
+  /* ホロ箔: 選んだタイルと大きいパネルの顔に、虹色の光が斜めに流れる */
+  .sel-tile[data-on="true"]::after,.sel-portrait::after {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(115deg,transparent 20%,#ff4e9b88 32%,#ffda3299 40%,#7ceee599 48%,#b98aff88 56%,transparent 68%) 0 0/260% 100%,
+      repeating-linear-gradient(60deg,#ffffff00 0 6px,#ffffff33 6px 7px);
+    mix-blend-mode:color-dodge;opacity:.9}
+  .sel-portrait::after {mix-blend-mode:overlay}
+  @media (prefers-reduced-motion:no-preference) {
+    .sel-tile[data-on="true"]::after,.sel-portrait::after {animation:holo-sweep 2.4s linear infinite}
+    @keyframes holo-sweep {0% {background-position:130% 0,0 0} 100% {background-position:-130% 0,0 0}}
+    .sel-tile[data-on="true"] .st-emoji {animation:tile-bob 1.2s ease-in-out infinite}
+    @keyframes tile-bob {50% {translate:0 -3px;rotate:-6deg}}
+  }
+  /* FIGHT! を押した瞬間の VS 画面(JS で body 直下に生成) */
+  .vs-splash {position:fixed;inset:0;z-index:9003;pointer-events:none;overflow:hidden;animation:vs-life 1.75s linear forwards}
+  .vs-side {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 9%;border:0 solid #241535}
+  .vs-side small {display:table;padding:2px 10px;background:#241535;color:#ffda32;font:italic 1000 14px/1.3 system-ui,sans-serif;letter-spacing:.14em}
+  .vs-side b {color:#fff;font:italic 1000 clamp(30px,10vw,48px)/1.05 system-ui,sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;
+    paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:3px 4px #241535}
+  .vs-side i {font-style:normal;font-size:clamp(64px,22vw,110px);line-height:1;filter:drop-shadow(4px 4px 0 #241535)}
+  .vs-left {align-items:flex-start;justify-content:flex-start;padding-top:18vh;clip-path:polygon(0 0,100% 0,100% 38%,0 62%);
+    background:repeating-linear-gradient(135deg,#ffffff1f 0 10px,transparent 10px 22px),linear-gradient(160deg,#ff4e9b,#b8287a);animation:vs-in-l .38s cubic-bezier(.2,.9,.3,1) both}
+  .vs-right {align-items:flex-end;justify-content:flex-end;padding-bottom:16vh;text-align:right;clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%);
+    background:repeating-linear-gradient(45deg,#ffffff26 0 10px,transparent 10px 22px),linear-gradient(-20deg,#21a99f,#7ceee5);animation:vs-in-r .38s cubic-bezier(.2,.9,.3,1) both}
+  .vs-right small {background:#ff4e9b;color:#fff}
+  .vs-line {position:absolute;left:-10%;right:-10%;top:50%;height:10px;background:#ffda32;border-block:3px solid #241535;rotate:-13deg;translate:0 -50%;animation:vs-flash .5s .3s ease-out both}
+  .vs-mark {position:absolute;left:50%;top:50%;translate:-50% -50%;color:#ffda32;font:italic 1000 clamp(110px,40vw,190px)/1 system-ui,sans-serif;letter-spacing:-.06em;
+    paint-order:stroke fill;-webkit-text-stroke:8px #241535;text-shadow:6px 7px #241535,10px 12px #ff4e9b;animation:vs-slam .45s .3s cubic-bezier(.2,.9,.3,1.3) both}
+  .vs-splash::after {content:"";position:absolute;inset:0;background:#fffdf9;animation:vs-white .35s .32s ease-out both}
+  @keyframes vs-life {0%,82% {opacity:1} 100% {opacity:0}}
+  @keyframes vs-in-l {0% {translate:-100% 0}}
+  @keyframes vs-in-r {0% {translate:100% 0}}
+  @keyframes vs-slam {0% {scale:3.2;opacity:0;rotate:-14deg} 60% {scale:.9;opacity:1;rotate:2deg} 100% {scale:1;rotate:-4deg;opacity:1}}
+  @keyframes vs-flash {0% {scale:0 1}}
+  @keyframes vs-white {0% {opacity:.85} 100% {opacity:0}}
+  @media (prefers-reduced-motion:reduce) {
+    .vs-splash {animation:vs-life 1.2s linear forwards}
+    .vs-splash *,.vs-splash::after {animation:none !important}
+    .vs-splash::after {display:none}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -989,6 +1028,11 @@ class Component extends DCLogic {
     if (kind === 'fever') [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, i * 0.06, 0.16, 'sawtooth', 0.05));
     if (kind === 'impact') { this.noise(0, 0.12, 0.32); this.tone(95, 0, 0.28, 'sine', 0.55, 38); }
     if (kind === 'slam') { this.noise(0, 0.06, 0.18); this.tone(n === 1 ? 70 : 85, 0, 0.22, 'sine', 0.45, 35); }
+    if (kind === 'vs') {
+      this.noise(0, 0.3, 0.12); this.tone(300, 0, 0.3, 'sawtooth', 0.05, 1400);
+      this.noise(0.3, 0.25, 0.4); this.tone(110, 0.3, 0.45, 'sine', 0.6, 40);
+      [392, 523, 659].forEach((f, i) => this.tone(f, 0.42 + i * 0.05, 0.3, 'square', 0.05));
+    }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1139,6 +1183,22 @@ class Component extends DCLogic {
     setTimeout(() => el.remove(), 920);
   }
 
+  // FIGHT! を押した瞬間の VS 画面。1P と最初の種目が斜めに割れて登場し、VS が叩きつけられる
+  vsFx(seq) {
+    const first = seq.find(p => p.type === 'work');
+    if (!first || seq[0].type === 'work') return; // 準備時間なしだと種目切り替え演出とかぶるので出さない
+    document.querySelectorAll('.vs-splash').forEach(el => el.remove());
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const el = mk('div', 'vs-splash'); el.setAttribute('aria-hidden', 'true');
+    const l = mk('div', 'vs-side vs-left'); l.append(mk('small', '', '1P'), mk('i', '', '🔥'), mk('b', '', 'YOU'));
+    const r = mk('div', 'vs-side vs-right'); r.append(mk('b', '', first.name), mk('i', '', this.iconOf(first.name)), mk('small', '', 'ROUND 01'));
+    el.append(l, r, mk('div', 'vs-line'), mk('div', 'vs-mark', 'VS'));
+    document.body.appendChild(el);
+    this.sfx('vs'); this.buzz([40, 260, 120]);
+    clearTimeout(this.vsTimer);
+    this.vsTimer = setTimeout(() => el.remove(), 1800);
+  }
+
   // 3連続でやり切ったときの FEVER 突入カットイン
   feverFx() {
     document.querySelectorAll('.fever-call').forEach(el => el.remove());
@@ -1165,7 +1225,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1272,7 +1332,7 @@ class Component extends DCLogic {
       const setOrders = this.makeOrders(s, s.shuffle);
       const seq = this.computeSeq(s, setOrders);
       return { screen: 'running', seq, setOrders, knockout: false, idx: 0, secondsLeft: seq[0].duration, paused: false };
-    }, () => { this.enter(this.state.seq, 0); this.run(); });
+    }, () => { this.vsFx(this.state.seq); this.enter(this.state.seq, 0); this.run(); });
   }
 
   run() {
@@ -1333,7 +1393,7 @@ class Component extends DCLogic {
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
