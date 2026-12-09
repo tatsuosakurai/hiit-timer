@@ -99,11 +99,11 @@
     @keyframes dial-win {0% {transform:scale(.85) rotate(-6deg)} 65% {transform:scale(1.04) rotate(2deg)}}
   }
   .scoreboard {overflow-y:auto;container-type:inline-size}
-  .score {flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px}
+  .score {flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 24px;gap:8px}
   .score h2 {font-size:clamp(22px,7cqw,34px);line-height:1.2;margin:0;overflow-wrap:anywhere}
   .score-number {font:900 clamp(64px,25cqw,108px)/1 system-ui,sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
   .score-number small {font-size:.22em;letter-spacing:0;margin-left:.25em}
-  .score-ring {position:relative;display:grid;place-items:center;width:min(100%,40dvh,320px);aspect-ratio:1;align-self:center;container-type:inline-size}
+  .score-ring {position:relative;display:grid;place-items:center;width:min(100%,37dvh,320px);aspect-ratio:1;align-self:center;container-type:inline-size}
   .score-ring svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:5}
   .score-ring .score-number {font-size:32cqw}
   .score-ring .score-clock {font-size:24cqw}
@@ -553,6 +553,97 @@
     .scoreboard.hitstop {animation:none !important}
     .impact-frame,.count-slam {display:none !important}
   }
+  /* ===== スタート画面: 格闘ゲームのキャラ選択風 ===== */
+  .sel-screen {background:#241535;color:#fffdf9;
+    background-image:radial-gradient(#3a2152 1.4px,transparent 1.8px),repeating-linear-gradient(120deg,#2b1840 0 40px,#241535 40px 80px);
+    background-size:8px 8px,auto}
+  .sel-screen > div:last-child {background:linear-gradient(to top,#241535 70%,#24153500) !important}
+  .sel-head {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(16px,calc(env(safe-area-inset-top) + 10px)) 16px 10px;
+    background:linear-gradient(100deg,#ff4e9b 0 62%,#9737c9 62%);border-bottom:6px solid;border-image:repeating-linear-gradient(115deg,#241535 0 10px,#ffda32 10px 20px) 6}
+  .sel-title small {display:table;background:#241535;color:#ffda32;padding:1px 8px;transform:skew(-10deg);font:italic 900 11px/1.4 system-ui,sans-serif;letter-spacing:.14em}
+  .sel-title b {display:block;margin-top:4px;color:#fff;font:italic 1000 clamp(24px,7.4vw,32px)/1 system-ui,sans-serif;letter-spacing:-.04em;
+    paint-order:stroke fill;-webkit-text-stroke:3px #241535;text-shadow:2px 3px #241535,4px 5px #ffda32}
+  .sel-p1 {display:grid;justify-items:center;flex-shrink:0}
+  .sel-p1 b {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffda32;color:#241535;border:3px solid #241535;box-shadow:2px 3px #241535;font:italic 1000 18px/1 system-ui,sans-serif}
+  .sel-p1 small {margin-top:4px;color:#fff;font:900 8px/1 system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap}
+
+  .sel-stage {--tone:#ff4e9b;position:relative;display:flex;gap:12px;align-items:stretch;margin:14px 16px 0;padding:10px;
+    background:#fffdf9;color:#241535;border:3px solid #241535;border-radius:6px;box-shadow:5px 5px #ffda32;transform:skew(-3deg)}
+  .sel-stage > * {transform:skew(3deg)}
+  .sel-stage[data-tone="cyan"],.sel-tile[data-tone="cyan"] {--tone:#7ceee5}
+  .sel-stage[data-tone="yellow"],.sel-tile[data-tone="yellow"] {--tone:#ffda32}
+  .sel-stage[data-tone="violet"],.sel-tile[data-tone="violet"] {--tone:#b98aff}
+  .sel-portrait {flex:0 0 116px;height:116px;display:grid;place-items:center;border:3px solid #241535;border-radius:4px;overflow:hidden;position:relative;
+    background:repeating-conic-gradient(from 3deg,#24153533 0 5deg,transparent 5deg 15deg),radial-gradient(circle,#fffdf9 0 22%,var(--tone) 60%)}
+  .sel-emoji {font-size:68px;line-height:1;filter:drop-shadow(3px 3px 0 #241535)}
+  .sel-info {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .sel-kicker {display:table;background:#241535;color:#ffda32;padding:2px 8px;font:italic 900 11px/1.3 system-ui,sans-serif;letter-spacing:.1em}
+  .sel-name {width:100%;min-width:0;border:none;outline:none;background:none;padding:2px 0;border-bottom:3px solid #241535;
+    color:#241535;font:italic 1000 clamp(19px,5.8vw,24px)/1.15 system-ui,sans-serif;letter-spacing:-.02em}
+  .sel-name:focus {border-bottom-color:#ff4e9b;background:#ffda3233}
+  .sel-meta {display:flex;gap:6px;flex-wrap:wrap}
+  .sel-meta > span {padding:2px 8px;border:2px solid #241535;border-radius:999px;background:var(--tone);font:800 11px/1.3 system-ui,sans-serif}
+  .sel-remove {min-width:0;min-height:32px;align-self:flex-start;border:2px solid #241535;border-radius:6px;background:#fffdf9;color:#ae164f;padding:3px 10px;font:800 12px/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px #241535}
+  @media (prefers-reduced-motion:no-preference) {
+    .sel-stage.pop .sel-portrait {animation:sel-pop .32s cubic-bezier(.2,.9,.3,1.4)}
+    .sel-stage.pop .sel-info {animation:sel-slide .28s ease-out}
+    @keyframes sel-pop {0% {scale:.6;rotate:-8deg;filter:brightness(2)} 100% {scale:1;rotate:0deg}}
+    @keyframes sel-slide {0% {opacity:0;translate:24px 0}}
+    .st-cursor {animation:cursor-blink .7s steps(2,start) infinite}
+    @keyframes cursor-blink {50% {opacity:.25}}
+    .sel-p1 small {animation:cursor-blink 1.1s steps(2,start) infinite}
+  }
+
+  .sel-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:16px 16px 0}
+  .sel-tile {--tone:#ff4e9b;min-height:0;white-space:normal;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;aspect-ratio:.8;
+    padding:6px 2px 4px;border:2px solid #0f0819;border-radius:4px;cursor:pointer;color:#fff;overflow:visible;
+    background:linear-gradient(180deg,transparent 58%,#241535 58%),repeating-linear-gradient(135deg,#ffffff22 0 4px,transparent 4px 9px),var(--tone);
+    box-shadow:inset 0 0 0 2px #ffffff40;transition:transform .12s}
+  .sel-tile .st-emoji {font-size:30px;line-height:1.15;filter:drop-shadow(2px 2px 0 #241535)}
+  .sel-tile .st-name {margin-top:auto;width:100%;padding:0 2px;font:800 9px/1.2 system-ui,sans-serif;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .sel-tile .st-no {position:absolute;top:1px;left:3px;color:#241535;font:italic 900 9px/1 system-ui,sans-serif;font-style:normal}
+  .sel-tile[data-on="true"] {z-index:1;transform:scale(1.08);border-color:#ffda32;box-shadow:0 0 0 3px #ff4e9b,0 0 16px 4px #ffda32aa}
+  .st-cursor {position:absolute;top:-10px;right:-6px;padding:1px 5px;background:#ff4e9b;color:#fff;border:2px solid #241535;border-radius:4px;transform:rotate(8deg);font:italic 1000 10px/1.1 system-ui,sans-serif}
+  .sel-random {--tone:#3a2152;background:repeating-conic-gradient(#ff4e9b 0 25%,#7ceee5 0 50%) 0 0/14px 14px}
+  .sel-random .st-name,.sel-add .st-name {margin-top:auto;background:#241535;border-radius:2px}
+  .sel-random[aria-pressed="true"] {border-color:#ffda32;box-shadow:0 0 0 3px #7ceee5}
+  .sel-add {background:#2b1840;border:2px dashed #ffda32;color:#ffda32}
+  .sel-add .st-emoji {color:#ffda32;font-weight:900;filter:none}
+
+  .sel-rules {margin:18px 16px 0;padding:8px;border:2px solid #ffda32;border-radius:6px;background:#1a0f29}
+  .sr-title {margin:-17px 0 6px 6px;display:table;padding:0 6px;background:#241535;color:#ffda32;font:italic 900 11px/1.4 system-ui,sans-serif;letter-spacing:.16em}
+  .sr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .sr-cell {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;border-radius:4px;background:#2e1b45}
+  .sr-cell small {display:grid;color:#7ceee5;font:italic 900 10px/1.1 system-ui,sans-serif;letter-spacing:.06em}
+  .sr-cell small span {color:#c9b8dc;font-style:normal;font-weight:700;font-size:9px;letter-spacing:0}
+  .sr-cell[data-k="work"] small {color:#ff7ab3}
+  .sr-cell[data-k="prep"] small {color:#ffda32}
+  .sr-cell[data-k="sets"] small {color:#c9a4ff}
+  .sr-cell > div {display:flex;align-items:center;gap:2px}
+  .sr-cell button {min-width:0;min-height:0;width:32px;height:32px;padding:0;border:2px solid #0f0819;border-radius:50%;background:#fffdf9;color:#241535;font:900 16px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px #0f0819}
+  .sr-cell b {min-width:40px;white-space:nowrap;text-align:center;color:#fff;font:900 18px/1 var(--font-mono),monospace}
+  .sr-cell b i {font:700 10px/1 system-ui,sans-serif;font-style:normal;color:#c9b8dc;margin-left:1px}
+  .start-fight {font:italic 1000 26px/1 system-ui,sans-serif;letter-spacing:.02em;paint-order:stroke fill;-webkit-text-stroke:1px #241535;text-shadow:2px 2px #ff4e9b}
+  .start-sub {font-size:13px;font-weight:700;opacity:.8}
+  @media (hover:hover) and (pointer:fine) { .sel-tile:hover {transform:scale(1.05);background-color:var(--tone) !important} .sel-add:hover {background-color:#2b1840 !important} .sel-tile[data-on="true"]:hover {transform:scale(1.08)} }
+
+  /* ===== 実行画面: 次の種目カード ===== */
+  .next-card {position:relative;align-self:stretch;display:flex;align-items:center;gap:8px;min-width:0;margin-top:6px;padding:8px 12px 4px 8px;
+    background:#fffdf9;color:#241535;border:3px solid #241535;border-radius:6px;box-shadow:4px 4px #241535;transform:skew(-6deg)}
+  .next-card > * {transform:skew(6deg)}
+  .nc-tag {position:absolute;top:-13px;left:10px;padding:2px 8px;background:#241535;color:#ffda32;border-radius:3px;font:italic 1000 12px/1.1 system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap}
+  .nc-icon {flex-shrink:0;font-size:24px;line-height:1;filter:drop-shadow(2px 2px 0 #241535)}
+  .nc-name {min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;
+    font:italic 900 clamp(15px,4.6cqw,19px)/1.15 system-ui,sans-serif}
+  .next-card[data-phase="rest"],.next-card[data-phase="prep"] {background:#ffda32;box-shadow:5px 5px #ff4e9b}
+  .next-card[data-phase="rest"] .nc-tag,.next-card[data-phase="prep"] .nc-tag {background:#ff4e9b;color:#fff;border:2px solid #241535;font-size:13px}
+  .next-card[data-phase="rest"] .nc-icon,.next-card[data-phase="prep"] .nc-icon {font-size:32px}
+  .next-card[data-phase="rest"] .nc-name,.next-card[data-phase="prep"] .nc-name {font-size:clamp(18px,6cqw,24px);line-height:1.1}
+  .next-card[data-goal="yes"] {background:#c4fb72}
+  @media (prefers-reduced-motion:no-preference) {
+    .next-card[data-phase="rest"],.next-card[data-phase="prep"] {animation:nc-in .4s cubic-bezier(.2,.9,.3,1.3)}
+    @keyframes nc-in {0% {translate:110% 0;opacity:0}}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -670,83 +761,49 @@
 <div class="hiit-shell">
 
   <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ true }}">
-  <div style="height:100%;overflow-y:auto;display:flex;flex-direction:column;">
+  <div class="sel-screen" style="height:100%;overflow-y:auto;display:flex;flex-direction:column;">
 
-    <div class="hiit-head">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-md);">
-        <div>
-          <div class="hiit-wordmark">HIIT Timer</div>
-          <div class="hiit-kicker">インターバル設定</div>
-        </div>
-
-      </div>
-      <div class="match-card"><span>YOU</span><b>VS</b><span>TIMER</span></div>
+    <div class="sel-head">
+      <div class="sel-title"><small>HIIT TIMER</small><b>SELECT YOUR MENU</b></div>
+      <div class="sel-p1" aria-hidden="true"><b>1P</b><small>PRESS START</small></div>
     </div>
 
-    <div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:var(--space-3xs);">
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--color-muted);padding:0 var(--space-xs) var(--space-sm);">タイマー設定</div>
-
-      <div class="hiit-panel" style="overflow:hidden;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg);border-bottom:1px solid var(--color-rule);">
-          <div style="display:flex;align-items:center;gap:var(--space-sm);"><span style="width:10px;height:10px;border-radius:3px;background:var(--color-accent-3);"></span><span style="font-size:16px;font-weight:700;">運動時間</span></div>
-          <div style="display:flex;align-items:center;gap:var(--space-md);">
-            <button onClick="{{ decWork }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>
-            <div style="min-width:62px;text-align:center;font-family:var(--font-mono);font-weight:600;font-size:22px;">{{ workTime }}<span style="font-size:13px;color:var(--color-muted);font-family:var(--font-body);margin-inline-start:var(--space-3xs);">秒</span></div>
-            <button onClick="{{ incWork }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg);border-bottom:1px solid var(--color-rule);">
-          <div style="display:flex;align-items:center;gap:var(--space-sm);"><span style="width:10px;height:10px;border-radius:3px;background:var(--color-accent-2);"></span><span style="font-size:16px;font-weight:700;">休憩時間</span></div>
-          <div style="display:flex;align-items:center;gap:var(--space-md);">
-            <button onClick="{{ decRest }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>
-            <div style="min-width:62px;text-align:center;font-family:var(--font-mono);font-weight:600;font-size:22px;">{{ restTime }}<span style="font-size:13px;color:var(--color-muted);font-family:var(--font-body);margin-inline-start:var(--space-3xs);">秒</span></div>
-            <button onClick="{{ incRest }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg);border-bottom:1px solid var(--color-rule);">
-          <div style="display:flex;align-items:center;gap:var(--space-sm);"><span style="width:10px;height:10px;border-radius:3px;background:var(--color-warning);"></span><span style="font-size:16px;font-weight:700;">準備時間</span></div>
-          <div style="display:flex;align-items:center;gap:var(--space-md);">
-            <button onClick="{{ decPrep }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>
-            <div style="min-width:62px;text-align:center;font-family:var(--font-mono);font-weight:600;font-size:22px;">{{ prepTime }}<span style="font-size:13px;color:var(--color-muted);font-family:var(--font-body);margin-inline-start:var(--space-3xs);">秒</span></div>
-            <button onClick="{{ incPrep }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg);">
-          <div style="display:flex;align-items:center;gap:var(--space-sm);"><span style="width:10px;height:10px;border-radius:3px;background:var(--color-ink);"></span><span style="font-size:16px;font-weight:700;">セット数</span></div>
-          <div style="display:flex;align-items:center;gap:var(--space-md);">
-            <button onClick="{{ decSets }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>
-            <div style="min-width:62px;text-align:center;font-family:var(--font-mono);font-weight:600;font-size:22px;">{{ sets }}<span style="font-size:13px;color:var(--color-muted);font-family:var(--font-body);margin-inline-start:var(--space-3xs);">回</span></div>
-            <button onClick="{{ incSets }}" style="width:38px;height:38px;border-radius:12px;border:none;background:var(--color-paper-2);color:var(--color-ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>
-          </div>
-        </div>
+    <sc-if value="{{ hasSel }}">
+    <div class="sel-stage" data-tone="{{ selTone }}">
+      <div class="sel-portrait" aria-hidden="true"><span class="sel-emoji">{{ selIcon }}</span></div>
+      <div class="sel-info">
+        <small class="sel-kicker">FIGHTER {{ selNo }} / {{ exTotal }}</small>
+        <input class="sel-name" value="{{ selName }}" onChange="{{ selInput }}" aria-label="選んだ種目の名前" />
+        <div class="sel-meta"><span>⏱ {{ workTime }}秒</span><span>× {{ sets }}セット</span></div>
+        <button class="sel-remove" onClick="{{ selRemove }}" aria-label="この種目をはずす">はずす ✕</button>
       </div>
     </div>
+    </sc-if>
 
-    <div style="padding:28px 20px 0;display:flex;flex-direction:column;gap:var(--space-3xs);">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xs) var(--space-sm);">
-        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--color-muted);">メニュー</div>
-        <div style="display:flex;align-items:center;gap:var(--space-xs);">
-          <button class="hiit-shuffle" onClick="{{ toggleShuffle }}" aria-pressed="{{ shufflePressed }}" title="スタートごとに種目の順番をシャッフル" style="font-size:13px;font-weight:700;cursor:pointer;padding:8px 12px;border-radius:var(--radius-pill);border:var(--rule-hairline) solid {{ shuffleBorder }};background:{{ shuffleBg }};color:{{ shuffleColor }};display:flex;align-items:center;gap:var(--space-2xs);">
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21 M3 17h3.5c1.4 0 2.4-.5 3.2-1.4 M14.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21 M18 4l3 3-3 3 M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            ランダム
-          </button>
-          <button class="hiit-add" onClick="{{ addExercise }}" style="font-size:13px;font-weight:700;cursor:pointer;padding:8px 12px;">＋ 追加</button>
-        </div>
-      </div>
-      <sc-if value="{{ shuffleOn }}">
-        <div style="font-size:12px;font-weight:600;color:var(--color-accent-2);padding:0 var(--space-xs) var(--space-xs);">スタートするたびに、セットごとに順番をシャッフルします</div>
-      </sc-if>
-      <div data-shuffle="{{ shufflePressed }}" style="display:flex;flex-direction:column;gap:var(--space-xs);">
-        <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="4">
-          <div class="hiit-row" style="display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);">
-            <span style="font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--color-rule);min-width:18px;">{{ row.num }}</span>
-            <input value="{{ row.name }}" onChange="{{ row.onInput }}" style="flex:1;border:none;outline:none;background:none;font-size:15px;font-weight:500;color:var(--color-ink);padding:8px 0;" />
-            <button onClick="{{ row.onRemove }}" style="width:34px;height:34px;border-radius:10px;border:none;background:var(--color-paper);color:var(--color-muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">×</button>
-          </div>
-        </sc-for>
+    <div class="sel-grid" data-shuffle="{{ shufflePressed }}">
+      <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="6">
+        <button class="sel-tile" data-on="{{ row.on }}" data-tone="{{ row.tone }}" onClick="{{ row.onPick }}" aria-pressed="{{ row.on }}" aria-label="{{ row.name }}">
+          <span class="st-emoji" aria-hidden="true">{{ row.icon }}</span>
+          <span class="st-name">{{ row.name }}</span>
+          <i class="st-no">{{ row.num }}</i>
+          <sc-if value="{{ row.isOn }}"><em class="st-cursor" aria-hidden="true">1P</em></sc-if>
+        </button>
+      </sc-for>
+      <button class="sel-tile sel-random hiit-shuffle" onClick="{{ toggleShuffle }}" aria-pressed="{{ shufflePressed }}" title="スタートごとに種目の順番をシャッフル">
+        <span class="st-emoji" aria-hidden="true">🎲</span><span class="st-name">ランダム<br>{{ shuffleState }}</span>
+      </button>
+      <button class="sel-tile sel-add" onClick="{{ addExercise }}" aria-label="種目を追加">
+        <span class="st-emoji" aria-hidden="true">＋</span><span class="st-name">NEW<br>追加</span>
+      </button>
+    </div>
+
+    <div class="sel-rules">
+      <div class="sr-title">MATCH RULES</div>
+      <div class="sr-grid">
+        <div class="sr-cell" data-k="work"><small>ROUND<span>運動</span></small><div><button onClick="{{ decWork }}" aria-label="運動時間を減らす">−</button><b>{{ workTime }}<i>秒</i></b><button onClick="{{ incWork }}" aria-label="運動時間を増やす">+</button></div></div>
+        <div class="sr-cell" data-k="rest"><small>REST<span>休憩</span></small><div><button onClick="{{ decRest }}" aria-label="休憩時間を減らす">−</button><b>{{ restTime }}<i>秒</i></b><button onClick="{{ incRest }}" aria-label="休憩時間を増やす">+</button></div></div>
+        <div class="sr-cell" data-k="prep"><small>READY<span>準備</span></small><div><button onClick="{{ decPrep }}" aria-label="準備時間を減らす">−</button><b>{{ prepTime }}<i>秒</i></b><button onClick="{{ incPrep }}" aria-label="準備時間を増やす">+</button></div></div>
+        <div class="sr-cell" data-k="sets"><small>SETS<span>セット</span></small><div><button onClick="{{ decSets }}" aria-label="セット数を減らす">−</button><b>{{ sets }}<i>回</i></b><button onClick="{{ incSets }}" aria-label="セット数を増やす">+</button></div></div>
       </div>
     </div>
 
@@ -754,8 +811,7 @@
 
     <div style="position:sticky;bottom:0;padding:20px 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--color-paper) 72%,var(--color-paper-transparent));">
       <button class="hiit-start" onClick="{{ start }}" style="width:100%;min-height:62px;border:none;padding:var(--space-lg);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--space-sm);">
-        <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"></polygon></svg>
-        スタート<span style="opacity:0.7;font-weight:500;font-size:14px;">・ {{ estLabel }}</span>
+        <b class="start-fight">FIGHT!</b><span class="start-sub">スタート・{{ estLabel }}</span>
         <span class="start-shine" aria-hidden="true"></span>
       </button>
     </div>
@@ -802,7 +858,13 @@
         <sc-if value="{{ showCombo }}"><span class="combo-chip">🔥 {{ combo }} COMBO</span></sc-if>
         <sc-if value="{{ showHype }}"><div class="hype-line" data-cut="{{ stageCut }}">{{ hypeLabel }}</div></sc-if>
       </div>
-      <div class="score-next">{{ nextLabel }}</div>
+      <sc-if value="{{ hasNext }}">
+      <div class="next-card" data-phase="{{ phaseType }}" data-goal="{{ nextGoal }}" aria-label="{{ nextLabel }}">
+        <b class="nc-tag">{{ nextTag }}</b>
+        <span class="nc-icon" aria-hidden="true">{{ nextIcon }}</span>
+        <span class="nc-name">{{ nextName }}</span>
+      </div>
+      </sc-if>
     </section>
 
     <div class="race-meter" role="progressbar" aria-label="運動時間の進捗" aria-valuenow="{{ racePercent }}">
@@ -854,7 +916,7 @@ class Component extends DCLogic {
     screen: 'setup',
     workTime: 20, restTime: 10, prepTime: 10, sets: 1,
     exercises: ['腕立て', '腕立て(脇締め)', 'スクワット', '片足スクワット(右)', '片足スクワット(左)', '片足スクワットツイスト(右)', '片足スクワットツイスト(左)', 'バックランジ', 'バックランジニーアップ', 'マウンテンクライマー', 'マウンテンクライマー(ツイスト)', 'バービー', 'ニーアップ'],
-    shuffle: false, sound: true,
+    shuffle: false, sound: true, sel: 0,
     seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
 
@@ -990,6 +1052,23 @@ class Component extends DCLogic {
     }
     document.body.appendChild(layer);
     setTimeout(() => layer.remove(), burst ? 1300 : 5200);
+  }
+
+  // 種目名からセレクト画面の顔アイコンを決める
+  iconOf(name) {
+    const n = name || '';
+    const table = [['マウンテン', '🧗'], ['バービー', '💥'], ['ジャンプ', '🦘'], ['ツイスト', '🌪️'], ['片足', '🦩'], ['スクワット', '🏋️'], ['腕立て', '💪'], ['ランジ', '🥋'], ['ニーアップ', '🦵'], ['プランク', '🧱'], ['腹筋', '🔥']];
+    const hit = table.find(t => n.indexOf(t[0]) >= 0);
+    return hit ? hit[1] : '⚡';
+  }
+
+  // セレクト画面で種目を選ぶ。選ぶたびに大きいパネルが弾み、カーソル音が鳴る
+  pick(i) {
+    this.setState({ sel: i }, () => {
+      const el = document.querySelector('.sel-stage');
+      if (el && !this.reducedMotion()) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    });
+    if (this.state.sound && this.audio()) { this.tone(660, 0, 0.05, 'square', 0.06); this.tone(990, 0.05, 0.08, 'square', 0.06); }
   }
 
   reducedMotion() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -1280,11 +1359,14 @@ class Component extends DCLogic {
     const est = this.computeSeq(s).reduce((a, p) => a + p.duration, 0);
     const estLabel = '約 ' + Math.max(1, Math.ceil(est / 60)) + ' 分';
 
+    const tones = ['pink', 'cyan', 'yellow', 'violet'];
+    const sel = Math.max(0, Math.min(s.sel || 0, s.exercises.length - 1));
     const exerciseRows = s.exercises.map((name, i) => ({
-      name, key: i, num: i + 1,
-      onInput: e => { const v = e.target.value; this.setState(st => { const ex = [...st.exercises]; ex[i] = v; return { exercises: ex }; }); },
-      onRemove: () => this.setState(st => ({ exercises: st.exercises.filter((_, j) => j !== i) })),
+      name, key: i, num: String(i + 1).padStart(2, '0'), icon: this.iconOf(name), tone: tones[i % tones.length],
+      isOn: i === sel, on: i === sel ? 'true' : 'false',
+      onPick: () => this.pick(i),
     }));
+    const selName = s.exercises[sel] || '';
 
     const cur = s.seq[s.idx] || { type: 'prep', label: '準備', name: '', duration: 1 };
     const dur = cur.duration || 1;
@@ -1295,10 +1377,10 @@ class Component extends DCLogic {
     for (let k = 0; k <= s.idx && k < s.seq.length; k++) { if (s.seq[k] && s.seq[k].type === 'work') wi++; }
     const isDone = cur.type === 'done';
 
-    let nextLabel = '';
+    let nextLabel = '', nextName = '', nextGoal = '';
     for (let k = s.idx + 1; k < s.seq.length; k++) {
-      if (s.seq[k].type === 'work') { nextLabel = '次：' + s.seq[k].name; break; }
-      if (s.seq[k].type === 'done') { nextLabel = 'まもなく完了'; break; }
+      if (s.seq[k].type === 'work') { nextName = s.seq[k].name; nextLabel = '次：' + nextName; break; }
+      if (s.seq[k].type === 'done') { nextName = 'ゴール！'; nextLabel = 'まもなく完了'; nextGoal = 'yes'; break; }
     }
 
     let worksDoneSoFar = 0;
@@ -1328,6 +1410,11 @@ class Component extends DCLogic {
       isSetup: s.screen === 'setup', isRunning: s.screen === 'running',
       workTime: s.workTime, restTime: s.restTime, prepTime: s.prepTime, sets: s.sets,
       estLabel, exerciseRows,
+      hasSel: s.exercises.length > 0, selName, selNo: String(sel + 1).padStart(2, '0'), exTotal: String(s.exercises.length).padStart(2, '0'),
+      selIcon: this.iconOf(selName), selTone: tones[sel % tones.length],
+      selInput: e => { const v = e.target.value; this.setState(st => { const ex = [...st.exercises]; ex[sel] = v; return { exercises: ex }; }); },
+      selRemove: () => this.setState(st => ({ exercises: st.exercises.filter((_, j) => j !== sel), sel: Math.max(0, Math.min(sel, st.exercises.length - 2)) })),
+      shuffleState: s.shuffle ? 'ON' : 'OFF',
       decWork: () => this.adjust('workTime', -5, 5), incWork: () => this.adjust('workTime', 5, 5, 600),
       decRest: () => this.adjust('restTime', -5, 0), incRest: () => this.adjust('restTime', 5, 0, 600),
       decPrep: () => this.adjust('prepTime', -5, 0), incPrep: () => this.adjust('prepTime', 5, 0, 600),
@@ -1337,7 +1424,7 @@ class Component extends DCLogic {
       shuffleBorder: s.shuffle ? 'var(--color-accent-2)' : 'var(--color-rule)',
       shuffleColor: s.shuffle ? 'var(--color-surface)' : 'var(--color-ink-2)',
       toggleShuffle: () => this.setState(st => ({ shuffle: !st.shuffle })),
-      addExercise: () => this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })),
+      addExercise: () => { this.setState(st => ({ exercises: [...st.exercises, '新しい運動'] })); this.pick(s.exercises.length); },
       start: () => this.start(),
       confetti: this.confetti,
       finalBeat: !s.paused && !isDone && s.secondsLeft <= 3 ? String(s.secondsLeft) : '',
@@ -1353,6 +1440,8 @@ class Component extends DCLogic {
       scoreUnit: isDone ? '種目' : s.secondsLeft < 60 ? '秒' : '',
       displayTime: isDone ? String(works) : fmt(s.secondsLeft),
       currentName: cur.type === 'rest' ? 'ひと休み' : cur.name, nextLabel, stepBarItems,
+      hasNext: !isDone && !!nextName, nextName, nextGoal, nextIcon: nextGoal ? '🏁' : this.iconOf(nextName),
+      nextTag: nextGoal ? 'LAST' : (cur.type === 'work' ? 'NEXT' : 'NEXT FIGHT'),
       clockClass: s.secondsLeft >= 60 ? 'score-clock' : '',
       ringOffset: isDone ? 0 : (1 - frac) * 100, progressLabel: isDone ? '' : (wi + ' / ' + works),
       isPaused: s.paused, isPlaying: !s.paused, isDone, notDone: !isDone,
