@@ -683,6 +683,41 @@
     .vs-splash *,.vs-splash::after {animation:none !important}
     .vs-splash::after {display:none}
   }
+  /* 休憩中のチャージゲージ: 1秒ごとにブロックが溜まり、満タンで虹色の MAX! */
+  .charge-meter {position:absolute;top:21%;left:50%;translate:-50% 0;z-index:2;display:grid;justify-items:center;gap:3px;pointer-events:none}
+  .charge-meter small {padding:1px 8px;background:#241535;color:#7ceee5;border-radius:3px;transform:skew(-10deg);font:italic 1000 clamp(10px,4cqw,13px)/1.3 system-ui,sans-serif;letter-spacing:.14em}
+  .cm-blocks {display:flex;gap:2px;padding:3px;background:#241535;border-radius:4px;transform:skew(-10deg)}
+  .cm-blocks i {width:clamp(8px,4.2cqw,14px);height:clamp(10px,5cqw,16px);background:#4a3266;border-radius:1px}
+  .cm-blocks i[data-on="true"] {background:linear-gradient(#bffaf5,#7ceee5 45%,#21a99f);box-shadow:0 0 6px #7ceee5}
+  .cm-blocks i[data-on="true"]:nth-child(n+5) {background:linear-gradient(#fff3a8,#ffda32 45%,#e0a800);box-shadow:0 0 6px #ffda32}
+  .cm-blocks i[data-on="true"]:nth-child(n+8) {background:linear-gradient(#ffc2dc,#ff4e9b 45%,#c21f68);box-shadow:0 0 6px #ff4e9b}
+  .charge-meter[data-max="yes"] small {background:#ff4e9b;color:#fff}
+  .charge-meter[data-max="yes"] .cm-blocks i {background:linear-gradient(90deg,#ff4e9b,#ffda32,#7ceee5,#b98aff,#ff4e9b) 0 0/400% 100% !important;box-shadow:0 0 8px #ffda32}
+  /* 吸い込まれるエネルギー粒(JS で body 直下に生成) */
+  .charge-spark {position:fixed;z-index:8985;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fffdf9 0 30%,var(--c) 60%,transparent 72%);box-shadow:0 0 10px var(--c);animation:cs-absorb .7s cubic-bezier(.5,0,.9,.5) forwards}
+  @keyframes cs-absorb {0% {transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0} 20% {opacity:1} 100% {transform:translate(0,0) scale(.3);opacity:.9}}
+  @media (prefers-reduced-motion:no-preference) {
+    .cm-blocks i[data-on="true"]:last-child,.charge-meter[data-max="yes"] .cm-blocks i {animation:cm-glow .5s ease-in-out infinite alternate}
+    .charge-meter[data-max="yes"] .cm-blocks i {animation:cm-rainbow .6s linear infinite}
+    .charge-meter[data-max="yes"] {animation:cm-max .35s cubic-bezier(.2,.9,.3,1.5)}
+    @keyframes cm-glow {to {filter:brightness(1.5)}}
+    @keyframes cm-rainbow {to {background-position:100% 0}}
+    @keyframes cm-max {0% {scale:1.5}}
+  }
+  @media (prefers-reduced-motion:reduce) { .charge-spark {display:none} }
+  /* 一時停止中: 画面が色あせて、点滅する PAUSE の帯が出る */
+  .scoreboard[data-paused="yes"] .score > :not(.pause-band) {filter:grayscale(.75) brightness(.9);transition:filter .2s}
+  .pause-band {position:absolute;left:-6%;right:-6%;top:44%;z-index:5;translate:0 -50%;rotate:-6deg;pointer-events:none;
+    padding:10px 0 8px;text-align:center;background:repeating-linear-gradient(115deg,#241535 0 18px,#2f1c45 18px 36px);border-block:5px solid #ffda32;box-shadow:0 6px 0 #ff4e9b}
+  .pause-band b {display:block;color:#ffda32;font:italic 1000 clamp(44px,15vw,64px)/1 system-ui,sans-serif;letter-spacing:.12em;
+    paint-order:stroke fill;-webkit-text-stroke:3px #241535;text-shadow:3px 4px #ff4e9b}
+  .pause-band small {display:block;margin-top:4px;color:#7ceee5;font:900 12px/1 system-ui,sans-serif;letter-spacing:.2em}
+  @media (prefers-reduced-motion:no-preference) {
+    .pause-band {animation:pb-in .3s cubic-bezier(.2,.9,.3,1.3)}
+    .pause-band small {animation:cursor-blink 1s steps(2,start) infinite}
+    @keyframes pb-in {0% {scale:1.6 1;opacity:0}}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -859,7 +894,7 @@
   </sc-if>
 
   <sc-if value="{{ isRunning }}">
-  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" data-fever="{{ feverMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
+  <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" data-fever="{{ feverMode }}" data-paused="{{ pausedMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
@@ -896,6 +931,7 @@
         <sc-if value="{{ fever }}"><span class="fever-badge" aria-hidden="true">FEVER ×2</span></sc-if>
         <sc-if value="{{ showCombo }}"><span class="combo-chip">🔥 {{ combo }} COMBO</span></sc-if>
         <sc-if value="{{ showHype }}"><div class="hype-line" data-cut="{{ stageCut }}">{{ hypeLabel }}</div></sc-if>
+        <sc-if value="{{ isRest }}"><div class="charge-meter" data-max="{{ chargeMax }}" aria-hidden="true"><small>{{ chargeLabel }}</small><div class="cm-blocks"><sc-for list="{{ chargeBlocks }}" as="cb"><i data-on="{{ cb.on }}"></i></sc-for></div></div></sc-if>
       </div>
       <sc-if value="{{ hasNext }}">
       <div class="next-card" data-phase="{{ phaseType }}" data-goal="{{ nextGoal }}" aria-label="{{ nextLabel }}">
@@ -904,6 +940,7 @@
         <span class="nc-name">{{ nextName }}</span>
       </div>
       </sc-if>
+      <sc-if value="{{ isPausedRun }}"><div class="pause-band" aria-hidden="true"><b>PAUSE</b><small>▶ をタップで再開</small></div></sc-if>
     </section>
 
     <div class="race-meter" role="progressbar" aria-label="運動時間の進捗" aria-valuenow="{{ racePercent }}">
@@ -1033,6 +1070,8 @@ class Component extends DCLogic {
       this.noise(0.3, 0.25, 0.4); this.tone(110, 0.3, 0.45, 'sine', 0.6, 40);
       [392, 523, 659].forEach((f, i) => this.tone(f, 0.42 + i * 0.05, 0.3, 'square', 0.05));
     }
+    if (kind === 'charge') { const f = 280 + (n || 0) * 70; this.tone(f, 0, 0.12, 'triangle', 0.08, f * 1.5); }
+    if (kind === 'max') { this.noise(0, 0.15, 0.12); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, i * 0.04, 0.22, 'square', 0.05)); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1199,6 +1238,22 @@ class Component extends DCLogic {
     this.vsTimer = setTimeout(() => el.remove(), 1800);
   }
 
+  // 休憩中、エネルギー粒が画面の外からリングへ吸い込まれる
+  chargeFx(level) {
+    if (this.reducedMotion()) return;
+    const ring = document.querySelector('.score-ring'); if (!ring) return;
+    const r = ring.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const colors = level >= 8 ? ['#ff4e9b', '#ffda32'] : level >= 5 ? ['#ffda32', '#7ceee5'] : ['#7ceee5', '#fffdf9'];
+    const n = 6 + Math.min(level, 10);
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('i'); el.className = 'charge-spark'; el.setAttribute('aria-hidden', 'true');
+      const a = Math.random() * Math.PI * 2, d = r.width * 0.7 + Math.random() * 90;
+      el.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--c:' + colors[i % 2] + ';--dx:' + Math.cos(a) * d + 'px;--dy:' + Math.sin(a) * d + 'px;animation-delay:' + Math.random() * 0.25 + 's;';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  }
+
   // 3連続でやり切ったときの FEVER 突入カットイン
   feverFx() {
     document.querySelectorAll('.fever-call').forEach(el => el.remove());
@@ -1225,7 +1280,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1349,6 +1404,8 @@ class Component extends DCLogic {
     if (s.secondsLeft > 1) {
       const n = s.secondsLeft - 1;
       this.setState({ secondsLeft: n });
+      const resting = s.seq[s.idx].type === 'rest', level = resting ? Math.round(10 * (s.seq[s.idx].duration - n + 1) / s.seq[s.idx].duration) : 0;
+      if (resting) { this.chargeFx(level); if (n === 1) this.sfx('max'); else if (n > 3) this.sfx('charge', level); }
       if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); } else if (working) this.sfx('hit', fever);
       if (working && n > 3) this.hitFx(pts, fever);
       return;
@@ -1393,7 +1450,7 @@ class Component extends DCLogic {
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
@@ -1436,6 +1493,8 @@ class Component extends DCLogic {
     let wi = 0;
     for (let k = 0; k <= s.idx && k < s.seq.length; k++) { if (s.seq[k] && s.seq[k].type === 'work') wi++; }
     const isDone = cur.type === 'done';
+    const chargeLv = cur.type === 'rest' ? Math.min(10, Math.round(10 * (dur - s.secondsLeft + 1) / dur)) : 0;
+    const chargeBlocks = Array.from({ length: 10 }, (_, k) => ({ key: k, on: k < chargeLv ? 'true' : 'false' }));
 
     let nextLabel = '', nextName = '', nextGoal = '';
     for (let k = s.idx + 1; k < s.seq.length; k++) {
@@ -1491,6 +1550,8 @@ class Component extends DCLogic {
       showStamp: isDone || cur.type === 'rest',
       stampLabel: isDone ? 'ALL CLEAR!' : wi + ' 種目クリア！',
       isWork: cur.type === 'work', hpPercent: Math.round(frac * 100),
+      isRest: cur.type === 'rest', chargeBlocks: chargeBlocks, chargeMax: chargeLv >= 10 ? 'yes' : '', chargeLabel: chargeLv >= 10 ? 'MAX!' : 'CHARGE',
+      isPausedRun: s.paused && !isDone, pausedMode: s.paused && !isDone ? 'yes' : '',
       showFightCall: !s.paused && ((cur.type === 'work' && dur - s.secondsLeft < 2) || (isDone && s.knockout)),
       fightCall: isDone ? 'K.O.!' : 'FIGHT!',
       racePercent, finaleMode: finalWork ? 'yes' : '',
