@@ -783,6 +783,28 @@
     @keyframes bubble-pop {0% {scale:.7;opacity:.4}}
     @keyframes bubble-shake {0%,100% {translate:0 0} 25% {translate:-2px 1px} 75% {translate:2px -1px}}
   }
+  /* 実績解除トースト(JS で body 直下に生成。上から弾んで降りてきて、光が走る) */
+  .ach-toast {position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 84px);z-index:9004;pointer-events:none;translate:-50% 0;
+    display:flex;align-items:center;gap:10px;width:min(340px,calc(100vw - 32px));padding:8px 14px 8px 8px;overflow:hidden;
+    background:linear-gradient(100deg,#241535 0 70%,#3b1f5c);color:#fff;border:3px solid #ffda32;border-radius:999px;box-shadow:0 0 0 3px #241535,4px 6px 0 3px #ff4e9b;
+    animation:ach-life 2.9s cubic-bezier(.2,.9,.3,1.25) forwards}
+  .ach-toast::after {content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff88 48%,transparent 60%) 0 0/250% 100% no-repeat;
+    animation:ach-shine .9s .35s ease-out both}
+  .ach-badge {position:relative;flex:0 0 50px;height:50px;display:grid;place-items:center;border-radius:50%;background:#ffda32;border:3px solid #fffdf9;font-size:26px;line-height:1}
+  .ach-badge::before {content:"";position:absolute;inset:-9px;border-radius:50%;z-index:-1;
+    background:repeating-conic-gradient(#ffda32 0 10deg,transparent 10deg 30deg);animation:ach-rays 3s linear infinite}
+  .ach-text {display:grid;min-width:0;gap:2px}
+  .ach-text small {color:#ffda32;font:italic 1000 10px/1.2 system-ui,sans-serif;letter-spacing:.14em}
+  .ach-text b {font:italic 1000 17px/1.15 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ach-text span {color:#7ceee5;font:700 11px/1.25 system-ui,sans-serif}
+  @keyframes ach-life {0% {translate:-50% -160%;scale:.8} 12% {translate:-50% 0;scale:1} 86% {translate:-50% 0;opacity:1} 100% {translate:-50% -160%;opacity:0}}
+  @keyframes ach-shine {0% {background-position:150% 0} 100% {background-position:-60% 0}}
+  @keyframes ach-rays {to {rotate:360deg}}
+  @media (prefers-reduced-motion:reduce) {
+    .ach-toast {animation:ach-fade 2.9s linear forwards}
+    .ach-toast::after,.ach-badge::before {animation:none}
+    @keyframes ach-fade {0%,100% {opacity:0} 8%,88% {opacity:1}}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -1158,6 +1180,7 @@ class Component extends DCLogic {
     if (kind === 'charge') { const f = 280 + (n || 0) * 70; this.tone(f, 0, 0.12, 'triangle', 0.08, f * 1.5); }
     if (kind === 'max') { this.noise(0, 0.15, 0.12); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, i * 0.04, 0.22, 'square', 0.05)); }
     if (kind === 'bark') { this.tone(820, 0, 0.07, 'sawtooth', 0.07, 430); this.tone(860, 0.12, 0.09, 'sawtooth', 0.07, 420); }
+    if (kind === 'achieve') { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, i * 0.07, 0.25, 'triangle', 0.09)); this.tone(523, 0, 0.4, 'sine', 0.12); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1360,6 +1383,36 @@ class Component extends DCLogic {
     }
   }
 
+  // 実績解除トースト。重なったら順番に出す
+  achieveFx(icon, title, desc, delay) {
+    const now = Date.now();
+    const at = Math.max(now + (delay || 0), this.achNext || 0);
+    this.achNext = at + 3000;
+    const t = setTimeout(() => {
+      if (this.state.screen !== 'running') return;
+      const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+      const el = mk('div', 'ach-toast'); el.setAttribute('role', 'status');
+      const tx = mk('div', 'ach-text'); tx.append(mk('small', '', 'ACHIEVEMENT UNLOCKED!'), mk('b', '', title), mk('span', '', desc));
+      el.append(mk('div', 'ach-badge', icon), tx);
+      document.body.appendChild(el);
+      this.sfx('achieve'); this.buzz([20, 40, 20]);
+      setTimeout(() => el.remove(), 3000);
+    }, at - now);
+    (this.achTimers = this.achTimers || []).push(t);
+  }
+
+  // やり切った数と連続数から、解除する実績を決める
+  checkAchievements(seq, done) {
+    const works = seq.filter(p => p.type === 'work').length, n = this.clearedN || 0, st = this.streak || 0;
+    const got = this.achGot = this.achGot || {};
+    const unlock = (key, icon, title, desc, delay) => { if (got[key]) return; got[key] = true; this.achieveFx(icon, title, desc, delay); };
+    if (done) { if (n === works && works > 1) unlock('noskip', '💎', 'ノースキップ完走', '1種目も飛ばさずやり切った！', 4300); return; }
+    if (n === 1) unlock('first', '👟', 'はじめの一歩', '最初の種目をやり切った', 1300);
+    if (works >= 4 && n === Math.ceil(works / 2)) unlock('half', '🚩', '折り返し地点', 'もう半分まで来た！', 1300);
+    if (st === 5) unlock('c5', '🔥', '5連続クリア', '止まらない！', 1300);
+    if (st === 10) unlock('c10', '👑', '10連続クリア', '完全にゾーンに入ってる', 1300);
+  }
+
   // 3連続でやり切ったときの FEVER 突入カットイン
   feverFx() {
     document.querySelectorAll('.fever-call').forEach(el => el.remove());
@@ -1386,7 +1439,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1485,8 +1538,9 @@ class Component extends DCLogic {
 
   start() {
     this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
+    this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = [];
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.result-call,.judge-pop').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast').forEach(el => el.remove());
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
     this.setState(s => {
@@ -1528,6 +1582,7 @@ class Component extends DCLogic {
     if (nx.type === 'done') { clearInterval(this.t); this.setState({ idx: ni, secondsLeft: 0, knockout: true }); }
     else this.setState({ idx: ni, secondsLeft: nx.duration });
     this.enter(s.seq, ni, s.seq[s.idx].type === 'work');
+    if (s.seq[s.idx].type === 'work') this.checkAchievements(s.seq, nx.type === 'done');
   }
 
   togglePause() { this.setState(s => ({ paused: !s.paused })); }
@@ -1555,8 +1610,9 @@ class Component extends DCLogic {
 
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
+    (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0;
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
