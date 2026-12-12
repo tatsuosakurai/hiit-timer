@@ -805,6 +805,31 @@
     .ach-toast::after,.ach-badge::before {animation:none}
     @keyframes ach-fade {0%,100% {opacity:0} 8%,88% {opacity:1}}
   }
+  /* ハイスコアと連続日数(スタート画面の見出し) */
+  .sel-rec {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .rec-chip {padding:1px 7px;border:2px solid #241535;border-radius:999px;background:#fffdf9;color:#241535;font:italic 900 11px/1.3 system-ui,sans-serif;white-space:nowrap}
+  .rec-fire {background:#4a3266;color:#c9b8dc}
+  .rec-fire[data-live="yes"] {background:linear-gradient(#ffda32,#ff8a3d);color:#241535;box-shadow:0 0 10px #ffda32}
+  @media (prefers-reduced-motion:no-preference) {
+    .rec-fire[data-live="yes"] {animation:fire-flicker 1.2s ease-in-out infinite alternate}
+    @keyframes fire-flicker {0% {box-shadow:0 0 6px #ffda32} 100% {box-shadow:0 0 14px #ff8a3d;translate:0 -1px}}
+  }
+  /* 自己ベスト更新(JS で body 直下に生成) */
+  .record-call {position:fixed;inset:0;z-index:9005;pointer-events:none;display:grid;place-items:center;overflow:hidden;animation:rc-life 2.4s linear forwards}
+  .record-call::before {content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(#ffda3255 0 6deg,transparent 6deg 18deg);animation:ach-rays 6s linear infinite}
+  .rec-band {position:relative;rotate:-8deg;width:116vw;padding:14px 0 12px;text-align:center;background:#241535;border-block:6px solid #ffda32;box-shadow:0 8px 0 #ff4e9b,0 -8px 0 #7ceee5;
+    animation:rec-in .45s cubic-bezier(.2,.9,.3,1.3) both}
+  .rec-band small {display:block;color:#7ceee5;font:italic 1000 14px/1.2 system-ui,sans-serif;letter-spacing:.2em}
+  .rec-band b {display:block;font:italic 1000 clamp(34px,10.5vw,58px)/1.05 system-ui,sans-serif;letter-spacing:-.02em;
+    background:linear-gradient(90deg,#ff4e9b,#ffda32,#7ceee5,#b98aff,#ff4e9b) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(3px 3px 0 #000) drop-shadow(-1px -1px 0 #fff);animation:rec-rainbow 1s linear infinite}
+  .rec-band strong {display:block;margin-top:4px;color:#fff;font:900 clamp(22px,7vw,30px)/1.1 var(--font-mono),monospace;letter-spacing:.06em}
+  .rec-band span {display:block;margin-top:2px;color:#c9b8dc;font:700 12px/1.3 system-ui,sans-serif}
+  @keyframes rec-in {0% {scale:0 1.4;opacity:0}}
+  @keyframes rec-rainbow {to {background-position:100% 0}}
+  @media (prefers-reduced-motion:reduce) {
+    .record-call::before,.rec-band,.rec-band b {animation:none}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -925,7 +950,7 @@
   <div class="sel-screen" style="height:100%;overflow-y:auto;display:flex;flex-direction:column;">
 
     <div class="sel-head">
-      <div class="sel-title"><small>HIIT TIMER</small><b>SELECT YOUR MENU</b></div>
+      <div class="sel-title"><div class="sel-rec"><small>HIIT TIMER</small><span class="rec-chip">HI {{ hiScore }}</span><span class="rec-chip rec-fire" data-live="{{ streakLive }}">🔥 {{ streakText }}</span></div><b>SELECT YOUR MENU</b></div>
       <div class="sel-p1" aria-hidden="true"><b>1P</b><small>PRESS START</small></div>
     </div>
 
@@ -1181,6 +1206,10 @@ class Component extends DCLogic {
     if (kind === 'max') { this.noise(0, 0.15, 0.12); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, i * 0.04, 0.22, 'square', 0.05)); }
     if (kind === 'bark') { this.tone(820, 0, 0.07, 'sawtooth', 0.07, 430); this.tone(860, 0.12, 0.09, 'sawtooth', 0.07, 420); }
     if (kind === 'achieve') { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, i * 0.07, 0.25, 'triangle', 0.09)); this.tone(523, 0, 0.4, 'sine', 0.12); }
+    if (kind === 'record') {
+      this.noise(0, 0.25, 0.2); this.tone(130, 0, 0.4, 'sine', 0.45, 50);
+      [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.08 + i * 0.09, i === 6 ? 0.6 : 0.14, 'square', 0.06));
+    }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1383,6 +1412,46 @@ class Component extends DCLogic {
     }
   }
 
+  // ===== 自己ベストと連続日数(この端末のブラウザにだけ保存) =====
+  loadRec() {
+    const empty = { best: 0, streak: 0, last: '' };
+    try { return Object.assign(empty, JSON.parse(localStorage.getItem('hiit-record') || '{}')); } catch (e) { return empty; }
+  }
+  saveRec(r) { try { localStorage.setItem('hiit-record', JSON.stringify(r)); } catch (e) {} }
+  dayKey(offset) { const d = new Date(); d.setDate(d.getDate() + (offset || 0)); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+  // 完走したときに記録をつける。自己ベストなら NEW RECORD、日をまたいだら連続日数のトースト
+  recordRun() {
+    if (!(this.clearedN > 0)) return;
+    const r = this.loadRec(), today = this.dayKey(0);
+    let streakUp = false, back = false;
+    if (r.last !== today) {
+      if (r.last === this.dayKey(-1)) r.streak += 1; else { back = r.streak > 0; r.streak = 1; }
+      r.last = today; streakUp = true;
+    }
+    const prev = r.best, score = this.score || 0, newBest = score > prev;
+    if (newBest) r.best = score;
+    this.saveRec(r); this.rec = r;
+    if (newBest) { clearTimeout(this.recTimer); this.recTimer = setTimeout(() => this.recordFx(score, prev), 2300); }
+    if (streakUp) {
+      if (r.streak >= 2) this.achieveFx('🔥', r.streak + '日連続トレーニング！', 'この調子で積み上げよう', 4600);
+      else this.achieveFx('🔥', back ? 'おかえり！' : '連続記録スタート', back ? 'また今日から積み上げよう' : 'あしたも来てね', 4600);
+    }
+  }
+
+  recordFx(score, prev) {
+    if (this.state.screen !== 'running') return;
+    document.querySelectorAll('.record-call').forEach(el => el.remove());
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const el = mk('div', 'record-call'); el.setAttribute('aria-hidden', 'true');
+    const band = mk('div', 'rec-band');
+    band.append(mk('small', '', 'PERSONAL BEST'), mk('b', '', 'NEW RECORD!!'), mk('strong', '', 'HI ' + String(score).padStart(6, '0')),
+      mk('span', '', prev > 0 ? '前の記録 ' + String(prev).padStart(6, '0') + ' を更新！' : 'はじめての記録！'));
+    el.append(band); document.body.appendChild(el);
+    this.sfx('record'); this.buzz([60, 40, 60, 40, 200]); this.confettiFx(true);
+    setTimeout(() => el.remove(), 2450);
+  }
+
   // 実績解除トースト。重なったら順番に出す
   achieveFx(icon, title, desc, delay) {
     const now = Date.now();
@@ -1439,7 +1508,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1482,7 +1551,7 @@ class Component extends DCLogic {
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
     if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
-    if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); this.resultFx(seq); }
+    if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); this.resultFx(seq); this.recordRun(); }
   }
 
   buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -1538,9 +1607,9 @@ class Component extends DCLogic {
 
   start() {
     this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
-    this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = [];
+    this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call').forEach(el => el.remove());
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
     this.setState(s => {
@@ -1610,9 +1679,9 @@ class Component extends DCLogic {
 
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
-    (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0;
+    (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
@@ -1638,6 +1707,8 @@ class Component extends DCLogic {
     const est = this.computeSeq(s).reduce((a, p) => a + p.duration, 0);
     const estLabel = '約 ' + Math.max(1, Math.ceil(est / 60)) + ' 分';
 
+    const rec = this.rec || (this.rec = this.loadRec());
+    const streakAlive = rec.streak > 0 && (rec.last === this.dayKey(0) || rec.last === this.dayKey(-1));
     const tones = ['pink', 'cyan', 'yellow', 'violet'];
     const sel = Math.max(0, Math.min(s.sel || 0, s.exercises.length - 1));
     const exerciseRows = s.exercises.map((name, i) => ({
@@ -1676,6 +1747,7 @@ class Component extends DCLogic {
       isSetup: s.screen === 'setup', isRunning: s.screen === 'running',
       workTime: s.workTime, restTime: s.restTime, prepTime: s.prepTime, sets: s.sets,
       estLabel, exerciseRows,
+      hiScore: String(rec.best || 0).padStart(6, '0'), streakText: (streakAlive ? rec.streak : 0) + '日連続', streakLive: streakAlive ? 'yes' : '',
       hasSel: s.exercises.length > 0, selName, selNo: String(sel + 1).padStart(2, '0'), exTotal: String(s.exercises.length).padStart(2, '0'),
       selIcon: this.iconOf(selName), selTone: tones[sel % tones.length],
       selInput: e => { const v = e.target.value; this.setState(st => { const ex = [...st.exercises]; ex[sel] = v; return { exercises: ex }; }); },
