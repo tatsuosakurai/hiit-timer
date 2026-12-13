@@ -830,6 +830,30 @@
   @media (prefers-reduced-motion:reduce) {
     .record-call::before,.rec-band,.rec-band b {animation:none}
   }
+  /* レースメーターのチェックポイント: 種目の区切りに星。通過するとはじけて光る */
+  .race-mark {position:absolute;bottom:9px;width:10px;height:10px;margin-left:-5px;background:#4a3266;border:2px solid #241535;
+    clip-path:polygon(50% 0,63% 35%,100% 38%,71% 60%,80% 100%,50% 78%,20% 100%,29% 60%,0 38%,37% 35%)}
+  .race-mark[data-on="true"] {background:#ffda32;border-color:#ffda32;filter:drop-shadow(0 0 3px #ffda32)}
+  .scoreboard[data-phase="work"] .race-meter .race-fill {background:linear-gradient(90deg,#7df8e5,#ffda32 70%,#ff4e9b) 0 0/200% 100%}
+  @media (prefers-reduced-motion:no-preference) {
+    .race-mark[data-on="true"] {animation:mark-pop .5s cubic-bezier(.2,.9,.3,1.6)}
+    @keyframes mark-pop {0% {scale:3;rotate:-90deg}}
+    .scoreboard[data-phase="work"] .race-lane .pixel-runner {animation:runner-bob .3s steps(2) infinite}
+    .scoreboard[data-phase="work"] .race-meter .race-fill {animation:fill-flow .8s linear infinite}
+    @keyframes runner-bob {50% {translate:0 -3px}}
+    @keyframes fill-flow {to {background-position:-200% 0}}
+  }
+  /* 操作ボタンの手応え: 押した瞬間に潰れて、リングと星が弾ける(JS で body 直下に生成) */
+  .scoreboard button.squish {animation:btn-squish .32s cubic-bezier(.2,.9,.3,1.5)}
+  @keyframes btn-squish {0% {scale:1.18 .78} 40% {scale:.9 1.12} 70% {scale:1.05 .97} 100% {scale:1}}
+  .tap-burst {position:fixed;z-index:8994;width:0;height:0;pointer-events:none}
+  .tap-burst::before {content:"";position:absolute;left:calc(var(--r) * -1);top:calc(var(--r) * -1);width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;
+    border:4px solid #ffda32;box-shadow:0 0 0 3px #241535;animation:tap-ring .42s ease-out forwards}
+  .tap-burst i {position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:var(--c);
+    clip-path:polygon(50% 0,63% 35%,100% 38%,71% 60%,80% 100%,50% 78%,20% 100%,29% 60%,0 38%,37% 35%);animation:tap-star .5s ease-out forwards}
+  @keyframes tap-ring {0% {scale:.6;opacity:1} 100% {scale:1.7;opacity:0}}
+  @keyframes tap-star {0% {translate:0 0;scale:.4;opacity:1} 100% {translate:var(--dx) var(--dy);scale:1;opacity:0;rotate:200deg}}
+  @media (prefers-reduced-motion:reduce) { .scoreboard button.squish {animation:none} .tap-burst {display:none} }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -1057,7 +1081,7 @@
 
     <div class="race-meter" role="progressbar" aria-label="運動時間の進捗" aria-valuenow="{{ racePercent }}">
       <div class="race-fill" style="width:{{ racePercent }}%;"></div>
-      <div class="race-lane"><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
+      <div class="race-lane"><sc-for list="{{ raceMarks }}" as="m"><i class="race-mark" data-on="{{ m.on }}" style="left:{{ m.left }}%;"></i></sc-for><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
       <i class="race-flag"></i><strong>{{ racePercent }}%</strong>
     </div>
     <div class="dog-zone" data-mood="{{ dogMood }}">
@@ -1134,7 +1158,7 @@ class Component extends DCLogic {
       '%;--spin:' + (i * 47) + 'deg;--delay:' + ((i % 7) * 55) + 'ms;--chip:' + colors[i % colors.length] };
   });
 
-  componentWillUnmount() { clearInterval(this.t); this.releaseWake(); }
+  componentWillUnmount() { clearInterval(this.t); this.releaseWake(); if (this.onJuice) document.removeEventListener('pointerdown', this.onJuice, true); }
 
   // ===== 画面スリープ防止(Screen Wake Lock API。未対応ブラウザでは何もしない) =====
   async requestWake() {
@@ -1310,6 +1334,29 @@ class Component extends DCLogic {
     if (mood === 'cheer') return pick(['がんばれワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
     if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
     return s.secondsLeft <= 3 ? 'いくワン！' : pick(['準備はいいワン？', 'いっしょにがんばるワン！', '体をほぐすワン！']);
+  }
+
+  // 実行画面のボタンを押したときの手応え(潰れ＋リング＋星)。最初のスタート時に1回だけ仕掛ける
+  juice() {
+    if (this.onJuice) return;
+    this.onJuice = e => {
+      const btn = e.target && e.target.closest && e.target.closest('.scoreboard button');
+      if (!btn || this.reducedMotion()) return;
+      btn.classList.remove('squish'); void btn.offsetWidth; btn.classList.add('squish');
+      setTimeout(() => btn.classList.remove('squish'), 340);
+      const r = btn.getBoundingClientRect(), el = document.createElement('div');
+      el.className = 'tap-burst'; el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--r:' + Math.max(r.width, r.height) / 2 + 'px;';
+      const colors = ['#ffda32', '#ff4e9b', '#7ceee5'], n = 7;
+      for (let i = 0; i < n; i++) {
+        const st = document.createElement('i'), a = (i / n) * Math.PI * 2 + Math.random() * 0.4, d = Math.max(r.width, r.height) * 0.75 + 14;
+        st.style.cssText = '--c:' + colors[i % 3] + ';--dx:' + Math.cos(a) * d + 'px;--dy:' + Math.sin(a) * d + 'px;';
+        el.appendChild(st);
+      }
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 560);
+    };
+    document.addEventListener('pointerdown', this.onJuice, true);
   }
 
   reducedMotion() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -1508,7 +1555,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1609,7 +1656,8 @@ class Component extends DCLogic {
     this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
     this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
+    this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
     this.setState(s => {
@@ -1681,7 +1729,7 @@ class Component extends DCLogic {
     clearInterval(this.t); this.t = null; this.releaseWake();
     (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
@@ -1742,6 +1790,7 @@ class Component extends DCLogic {
     const workProgress = worksDoneSoFar + (cur.type === 'work' ? 1 - frac : 0);
     const racePercent = isDone ? 100 : Math.min(99, Math.floor(100 * workProgress / Math.max(works, 1)));
     const finalWork = cur.type === 'work' && wi === works;
+    const raceMarks = works > 1 && works <= 30 ? Array.from({ length: works - 1 }, (_, k) => ({ key: k, left: ((k + 1) / works * 100).toFixed(2), on: (isDone || worksDoneSoFar > k) ? 'true' : 'false' })) : [];
 
     return {
       isSetup: s.screen === 'setup', isRunning: s.screen === 'running',
@@ -1773,7 +1822,7 @@ class Component extends DCLogic {
       isPausedRun: s.paused && !isDone, pausedMode: s.paused && !isDone ? 'yes' : '',
       showFightCall: !s.paused && ((cur.type === 'work' && dur - s.secondsLeft < 2) || (isDone && s.knockout)),
       fightCall: isDone ? 'K.O.!' : 'FIGHT!',
-      racePercent, finaleMode: finalWork ? 'yes' : '',
+      racePercent, raceMarks, finaleMode: finalWork ? 'yes' : '',
       stageCut: s.idx % 2 ? 'b' : 'a',
       stageTitle: { prep: 'READY', work: 'ROUND ' + String(wi).padStart(2, '0'), rest: 'RECOVERY', done: 'FINISH' }[cur.type],
       phaseType: cur.type, phaseLabel: finalWork ? '最終種目' : cur.label, phaseColor: colors[cur.type], bgTint: tints[cur.type],
