@@ -854,6 +854,35 @@
   @keyframes tap-ring {0% {scale:.6;opacity:1} 100% {scale:1.7;opacity:0}}
   @keyframes tap-star {0% {translate:0 0;scale:.4;opacity:1} 100% {translate:var(--dx) var(--dy);scale:1;opacity:0;rotate:200deg}}
   @media (prefers-reduced-motion:reduce) { .scoreboard button.squish {animation:none} .tap-burst {display:none} }
+  /* 最終種目の前の休憩で鳴る WARNING(JS で body 直下に生成) */
+  .warn-call {position:fixed;inset:0;z-index:9002;pointer-events:none;overflow:hidden;display:grid;place-items:center;animation:rc-life 2.5s linear forwards}
+  .warn-call::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 30%,#ff1f4b 100%);animation:warn-red .62s ease-in-out 4 alternate}
+  .warn-tape {position:absolute;left:-10%;right:-10%;height:34px;border-block:3px solid #241535;
+    background:repeating-linear-gradient(135deg,#ffda32 0 20px,#241535 20px 40px) 0 0/56.57px 100%;animation:warn-tape .6s linear infinite}
+  .warn-tape.t {top:14%;rotate:-4deg} .warn-tape.b {bottom:14%;rotate:-4deg;animation-direction:reverse}
+  .warn-core {position:relative;text-align:center;rotate:-4deg;padding:12px 0;width:110vw;background:#241535ee;border-block:4px solid #ff1f4b;animation:warn-in .3s cubic-bezier(.2,.9,.3,1.3) both}
+  .warn-core b {display:block;color:#ff1f4b;font:italic 1000 clamp(52px,17vw,84px)/1 system-ui,sans-serif;letter-spacing:.06em;
+    paint-order:stroke fill;-webkit-text-stroke:3px #fff;text-shadow:0 0 18px #ff1f4b;animation:warn-blink .31s steps(2,start) infinite}
+  .warn-core small {display:block;margin-top:6px;color:#ffda32;font:italic 900 12px/1.3 system-ui,sans-serif;letter-spacing:.18em}
+  .warn-core span {display:block;margin-top:2px;color:#fff;font:900 clamp(16px,5vw,20px)/1.3 system-ui,sans-serif}
+  @keyframes warn-red {0% {opacity:.15} 100% {opacity:.85}}
+  @keyframes warn-tape {to {background-position:56.57px 0}}
+  @keyframes warn-in {0% {scale:1 0}}
+  @keyframes warn-blink {50% {opacity:.35}}
+  @media (prefers-reduced-motion:reduce) {
+    .warn-call::before,.warn-tape,.warn-core,.warn-core b {animation:none}
+    .warn-call::before {opacity:.4}
+  }
+  /* 犬: ボス戦前の警戒モード */
+  .dog-zone[data-mood="alert"] .dog-bubble {background:#ff1f4b;color:#fff}
+  .dog-zone[data-mood="alert"] .dog-bubble::after {background:#ff1f4b}
+  @media (prefers-reduced-motion:no-preference) {
+    .dog-zone[data-mood="alert"] .dog-jump {animation:dog-alert .18s linear infinite}
+    .dog-zone[data-mood="alert"] .dog-ear-l {animation:dog-ear-l .15s linear infinite alternate}
+    .dog-zone[data-mood="alert"] .dog-ear-r {animation:dog-ear-r .15s linear infinite alternate}
+    .dog-zone[data-mood="alert"] .dog-tail {animation:dog-wag .2s linear infinite alternate}
+    @keyframes dog-alert {0%,100% {translate:0 0} 25% {translate:-2px 0} 75% {translate:2px 0}}
+  }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -1234,6 +1263,7 @@ class Component extends DCLogic {
       this.noise(0, 0.25, 0.2); this.tone(130, 0, 0.4, 'sine', 0.45, 50);
       [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.08 + i * 0.09, i === 6 ? 0.6 : 0.14, 'square', 0.06));
     }
+    if (kind === 'siren') { for (let i = 0; i < 4; i++) { this.tone(660, i * 0.6, 0.3, 'sawtooth', 0.06, 880); this.tone(880, i * 0.6 + 0.3, 0.3, 'sawtooth', 0.06, 660); } this.tone(70, 0, 1.2, 'sine', 0.4, 50); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1316,12 +1346,37 @@ class Component extends DCLogic {
     if (this.state.sound && this.audio()) { this.tone(660, 0, 0.05, 'square', 0.06); this.tone(990, 0.05, 0.08, 'square', 0.06); }
   }
 
+  // 次の運動が最後の種目かどうか(休憩中に使う)
+  finalNext(s) {
+    const seq = s.seq || [];
+    let j = -1;
+    for (let k = s.idx + 1; k < seq.length; k++) if (seq[k].type === 'work') { j = k; break; }
+    if (j < 0) return false;
+    return seq.filter(p => p.type === 'work').length > 1 && !seq.slice(j + 1).some(p => p.type === 'work');
+  }
+
+  // 最終種目の前の休憩で、警報とともに WARNING が出る
+  warningFx(seq, idx) {
+    let j = -1; for (let k = idx + 1; k < seq.length; k++) if (seq[k].type === 'work') { j = k; break; }
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    document.querySelectorAll('.warn-call').forEach(el => el.remove());
+    const el = mk('div', 'warn-call'); el.setAttribute('aria-hidden', 'true');
+    const core = mk('div', 'warn-core');
+    core.append(mk('small', '', '⚠ FINAL CHALLENGER APPROACHING ⚠'), mk('b', '', 'WARNING'), mk('span', '', j >= 0 ? '最終種目「' + seq[j].name + '」が来るぞ！' : '最終種目が来るぞ！'));
+    el.append(mk('div', 'warn-tape t'), core, mk('div', 'warn-tape b'));
+    document.body.appendChild(el);
+    this.sfx('siren'); this.buzz([200, 100, 200, 100, 200]);
+    clearTimeout(this.warnTimer);
+    this.warnTimer = setTimeout(() => el.remove(), 2550);
+  }
+
   // 応援する犬の気分(実行画面の下に出る)
   dogMood(s, cur) {
     if (cur.type === 'done') return 'win';
     if (s.paused) return 'sleep';
     if (cur.type === 'work') return s.secondsLeft <= 3 ? 'hype' : 'cheer';
-    return cur.type === 'rest' ? 'rest' : 'ready';
+    if (cur.type === 'rest') return this.finalNext(s) ? 'alert' : 'rest';
+    return 'ready';
   }
 
   // 犬のセリフ。運動中は4秒ごとに変わる
@@ -1332,6 +1387,7 @@ class Component extends DCLogic {
     if (mood === 'sleep') return 'zzz… まってるワン';
     if (mood === 'hype') return 'ラスト' + s.secondsLeft + '秒！ワオーン！！';
     if (mood === 'cheer') return pick(['がんばれワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
+    if (mood === 'alert') return pick(['つぎはボス戦だワン！！', '気合いいれるワン！', 'ラスト1種目！いけるワン！']);
     if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
     return s.secondsLeft <= 3 ? 'いくワン！' : pick(['準備はいいワン？', 'いっしょにがんばるワン！', '体をほぐすワン！']);
   }
@@ -1555,7 +1611,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1597,7 +1653,7 @@ class Component extends DCLogic {
     if (cleared) { setTimeout(() => this.sfx('bark'), 450); this.impactFx(); this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
-    if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); }
+    if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); if (this.finalNext({ seq, idx })) { clearTimeout(this.warnDelay); this.warnDelay = setTimeout(() => { if (this.state.screen === 'running' && this.state.idx === idx) this.warningFx(seq, idx); }, 1400); } }
     if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); this.resultFx(seq); this.recordRun(); }
   }
 
@@ -1654,9 +1710,9 @@ class Component extends DCLogic {
 
   start() {
     this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
-    this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer);
+    this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
     this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
@@ -1727,9 +1783,9 @@ class Component extends DCLogic {
 
   stop() {
     clearInterval(this.t); this.t = null; this.releaseWake();
-    (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer);
+    (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
