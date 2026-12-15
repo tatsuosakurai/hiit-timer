@@ -883,6 +883,19 @@
     .dog-zone[data-mood="alert"] .dog-tail {animation:dog-wag .2s linear infinite alternate}
     @keyframes dog-alert {0%,100% {translate:0 0} 25% {translate:-2px 0} 75% {translate:2px 0}}
   }
+  /* 運動開始の衝撃波: リングの中心から多重リングが広がり、画面が一瞬ズームパンチ(JS で body 直下に生成) */
+  .shockwave {position:fixed;z-index:8993;width:0;height:0;pointer-events:none}
+  .shockwave i {position:absolute;left:calc(var(--r) * -1);top:calc(var(--r) * -1);width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;
+    border:var(--w,10px) solid var(--c);box-shadow:0 0 0 3px #241535,inset 0 0 0 3px #241535;animation:sw-ring .9s cubic-bezier(.1,.7,.3,1) forwards}
+  .shockwave i:nth-child(2) {animation-delay:.08s} .shockwave i:nth-child(3) {animation-delay:.16s}
+  @keyframes sw-ring {0% {scale:.4;opacity:1} 100% {scale:3.2;opacity:0;border-width:1px}}
+  .scoreboard.punch .score {animation:sw-punch .3s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes sw-punch {0% {scale:1.07}}
+  /* 運動中、1秒ごとに前の数字が残像になって飛んでいく(JS で body 直下に生成) */
+  .digit-ghost {position:fixed;z-index:8991;pointer-events:none;translate:-50% -50%;color:transparent;-webkit-text-stroke:5px var(--c);filter:drop-shadow(2px 2px 0 #241535);
+    font:900 var(--fs) / 1 system-ui,sans-serif;letter-spacing:-.07em;animation:dg-fly .55s ease-out forwards}
+  @keyframes dg-fly {0% {scale:1;opacity:1} 60% {opacity:.7} 100% {scale:1.7;opacity:0}}
+  @media (prefers-reduced-motion:reduce) { .shockwave,.digit-ghost {display:none} .scoreboard.punch .score {animation:none} }
   .sound-toggle {width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:18px}
 </style>
 <script>
@@ -1585,6 +1598,30 @@ class Component extends DCLogic {
     if (st === 10) unlock('c10', '👑', '10連続クリア', '完全にゾーンに入ってる', 1300);
   }
 
+  // 運動開始の衝撃波
+  shockFx() {
+    if (this.reducedMotion()) return;
+    const ring = document.querySelector('.score-ring'), sb = document.querySelector('.scoreboard'); if (!ring) return;
+    const r = ring.getBoundingClientRect(), el = document.createElement('div');
+    el.className = 'shockwave'; el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--r:' + r.width / 2 + 'px;';
+    ['#ffda32', '#ff4e9b', '#7ceee5'].forEach((c, i) => { const ri = document.createElement('i'); ri.style.setProperty('--c', c); ri.style.setProperty('--w', (12 - i * 3) + 'px'); el.appendChild(ri); });
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+    if (sb) { sb.classList.remove('punch'); void sb.offsetWidth; sb.classList.add('punch'); setTimeout(() => sb.classList.remove('punch'), 320); }
+  }
+
+  // 前の秒数の残像を飛ばす
+  ghostFx(text, fever) {
+    if (this.reducedMotion()) return;
+    const num = document.querySelector('.score-ring .score-number'); if (!num) return;
+    const r = num.getBoundingClientRect(), el = document.createElement('div');
+    el.className = 'digit-ghost'; el.setAttribute('aria-hidden', 'true'); el.textContent = text;
+    el.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--fs:' + getComputedStyle(num).fontSize + ';--c:' + (fever ? '#ff4e9b' : '#7ceee5') + ';';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 600);
+  }
+
   // 3連続でやり切ったときの FEVER 突入カットイン
   feverFx() {
     document.querySelectorAll('.fever-call').forEach(el => el.remove());
@@ -1611,7 +1648,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost').forEach(el => el.remove());
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -1652,8 +1689,8 @@ class Component extends DCLogic {
     const cur = seq[idx]; if (!cur) return;
     if (cleared) { setTimeout(() => this.sfx('bark'), 450); this.impactFx(); this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
-    if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); }
-    if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); if (this.finalNext({ seq, idx })) { clearTimeout(this.warnDelay); this.warnDelay = setTimeout(() => { if (this.state.screen === 'running' && this.state.idx === idx) this.warningFx(seq, idx); }, 1400); } }
+    if (cur.type === 'work') { this.roundCall(seq, idx); this.sfx('round'); this.buzz([60, 40, 140]); clearTimeout(this.swTimer); this.swTimer = setTimeout(() => { if (this.state.screen === 'running' && this.state.idx === idx) this.shockFx(); }, 1750); }
+    if (cur.type === 'rest') { this.sfx('rest'); this.buzz(80); if (this.finalNext({ seq, idx })) { clearTimeout(this.warnDelay); this.warnDelay = setTimeout(() => { if (this.state.screen === 'running' && this.state.idx === idx) this.warningFx(seq, idx); }, Math.max(1400, (this.achNext || 0) - Date.now() - 200)); } }
     if (cur.type === 'done') { this.sfx('done'); this.buzz([80, 60, 240]); this.releaseWake(); this.resultFx(seq); this.recordRun(); }
   }
 
@@ -1712,7 +1749,7 @@ class Component extends DCLogic {
     this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
     this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost').forEach(el => el.remove());
     this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
@@ -1740,7 +1777,7 @@ class Component extends DCLogic {
       const resting = s.seq[s.idx].type === 'rest', level = resting ? Math.round(10 * (s.seq[s.idx].duration - n + 1) / s.seq[s.idx].duration) : 0;
       if (resting) { this.chargeFx(level); if (n === 1) this.sfx('max'); else if (n > 3) this.sfx('charge', level); }
       if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); } else if (working) this.sfx('hit', fever);
-      if (working && n > 3) this.hitFx(pts, fever);
+      if (working && n > 3) { this.hitFx(pts, fever); this.ghostFx(s.secondsLeft >= 60 ? Math.floor(s.secondsLeft / 60) + ':' + String(s.secondsLeft % 60).padStart(2, '0') : String(s.secondsLeft), fever); }
       return;
     }
     const ni = s.idx + 1;
@@ -1785,7 +1822,7 @@ class Component extends DCLogic {
     clearInterval(this.t); this.t = null; this.releaseWake();
     (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost').forEach(el => el.remove());
     this.setState({ screen: 'setup', paused: false });
   }
 
