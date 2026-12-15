@@ -726,14 +726,16 @@
   .dog-head {transform-origin:50% 90%}
   .dog-arm-l {transform-origin:100% 60%}
   .dog-arm-r {transform-origin:0% 60%}
-  .dog-ear-l {transform-box:fill-box;transform-origin:70% 10%}
-  .dog-ear-r {transform-box:fill-box;transform-origin:30% 10%}
+  .dog-ear-l {transform-box:fill-box;transform-origin:90% 85%}
+  .dog-ear-r {transform-box:fill-box;transform-origin:10% 85%}
   .dog .eyes-happy,.dog .eyes-sleep,.dog .dog-z,.dog .pom {display:none}
   .dog-zone[data-mood="cheer"] .pom,.dog-zone[data-mood="hype"] .pom,.dog-zone[data-mood="win"] .pom {display:inline}
   .dog-zone[data-mood="hype"] .eyes-open,.dog-zone[data-mood="win"] .eyes-open,.dog-zone[data-mood="rest"] .eyes-open {display:none}
   .dog-zone[data-mood="hype"] .eyes-happy,.dog-zone[data-mood="win"] .eyes-happy,.dog-zone[data-mood="rest"] .eyes-happy {display:inline}
   .dog-zone[data-mood="sleep"] .eyes-open,.dog-zone[data-mood="sleep"] .dog-mouth {display:none}
   .dog-zone[data-mood="sleep"] .eyes-sleep,.dog-zone[data-mood="sleep"] .dog-z {display:inline}
+  .dog-name {position:absolute;top:-11px;left:10px;padding:0 8px;background:#b8652e;color:#fff;border:2px solid #241535;border-radius:4px;transform:skew(-8deg);font:italic 900 10px/1.4 system-ui,sans-serif;letter-spacing:.1em}
+  .dog-bubble {margin-top:6px}
   .dog-z {fill:#241535;font:italic 900 14px/1 system-ui,sans-serif}
   .dog-bubble {position:relative;flex:1;min-width:0;padding:8px 12px;background:#fffdf9;color:#241535;border:3px solid #241535;border-radius:14px;box-shadow:3px 3px #241535;
     font:italic 900 clamp(14px,4.4vw,17px)/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
@@ -1128,33 +1130,29 @@
     </div>
     <div class="dog-zone" data-mood="{{ dogMood }}">
       <svg class="dog" viewBox="0 0 120 104" aria-hidden="true">
-        <ellipse class="dog-shadow" cx="62" cy="100" rx="30" ry="4" fill="#24153533"></ellipse>
-        <g class="dog-jump">
-          <g class="dog-tail"><path d="M84 74 q24 -4 22 -30" fill="none" stroke="#241535" stroke-width="11" stroke-linecap="round"></path><path d="M84 74 q24 -4 22 -30" fill="none" stroke="#f3a64b" stroke-width="5" stroke-linecap="round"></path></g>
-          <rect x="45" y="84" width="11" height="15" rx="5" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></rect>
-          <rect x="68" y="84" width="11" height="15" rx="5" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></rect>
-          <ellipse cx="62" cy="76" rx="27" ry="18" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></ellipse>
-          <ellipse cx="61" cy="80" rx="13" ry="11" fill="#fff6e3"></ellipse>
+        <ellipse class="dog-shadow" cx="60" cy="100" rx="28" ry="4" fill="#24153533"></ellipse>
+          <g class="dog-jump">
+          <g class="dog-tail"><path d="M78 80 C92 80 100 70 98 58 C106 62 108 76 98 86 C92 90 84 88 78 86Z" fill="#fff" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path></g>
+          <path d="M40 98 C38 82 46 70 60 70 C74 70 82 82 80 98Z" fill="#fff" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
           <g class="dog-head">
-            <path class="dog-ear-l" d="M40 20 q-17 3 -14 30 q11 -2 18 -17z" fill="#b8642a" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
-            <path class="dog-ear-r" d="M82 20 q17 3 14 30 q-11 -2 -18 -17z" fill="#b8642a" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
-            <circle cx="61" cy="38" r="26" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></circle>
-            <path d="M36 27 q25 -14 50 0 l-2 7 q-23 -11 -46 0z" fill="#ff4e9b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
-            <path class="dog-band" d="M84 28 l15 -8 l-3 11 l9 4 l-14 3z" fill="#ff4e9b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
-            <ellipse cx="61" cy="49" rx="15" ry="10.5" fill="#fff6e3"></ellipse>
-            <circle cx="43" cy="46" r="4" fill="#ff9cc4"></circle><circle cx="79" cy="46" r="4" fill="#ff9cc4"></circle>
-            <g class="eyes-open"><circle cx="50" cy="36" r="4" fill="#241535"></circle><circle cx="72" cy="36" r="4" fill="#241535"></circle><circle cx="51.4" cy="34.6" r="1.4" fill="#fff"></circle><circle cx="73.4" cy="34.6" r="1.4" fill="#fff"></circle></g>
-            <g class="eyes-happy" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M45 37 q5 -6 10 0"></path><path d="M67 37 q5 -6 10 0"></path></g>
-            <g class="eyes-sleep" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M45 36 q5 4 10 0"></path><path d="M67 36 q5 4 10 0"></path></g>
-            <ellipse cx="61" cy="43" rx="5.5" ry="4" fill="#241535"></ellipse>
-            <path class="dog-mouth" d="M53 50 q8 11 16 0z" fill="#ff4e9b" stroke="#241535" stroke-width="2.5" stroke-linejoin="round"></path>
+          <g class="dog-ear-l"><path d="M46 34.9 L29.5 20.6 C26.2 18.4 22.9 20.6 24 25 L28.4 41.5 C29.5 44.8 33.9 44.8 37.2 42.6Z" fill="#b8652e" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M42.7 36 L30.6 25 L32.8 39.3Z" fill="#e8a56c"></path></g>
+          <g class="dog-ear-r"><path d="M74 34.9 L90.5 20.6 C93.8 18.4 97.1 20.6 96 25 L91.6 41.5 C90.5 44.8 86.1 44.8 82.8 42.6Z" fill="#b8652e" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M77.3 36 L89.4 25 L87.2 39.3Z" fill="#e8a56c"></path></g>
+          <ellipse cx="60" cy="50" rx="25" ry="23" fill="#fff"></ellipse>
+          <path d="M56 27.5 C44 29 35 38 35.5 50 C40 56 50 56 55 50 C55 42 55 34 56 27.5Z" fill="#b8652e"></path>
+          <path d="M64 27.5 C76 29 85 38 84.5 50 C80 56 70 56 65 50 C65 42 65 34 64 27.5Z" fill="#b8652e"></path>
+          <ellipse cx="60" cy="50" rx="25" ry="23" fill="none" stroke="#241535" stroke-width="3"></ellipse>
+          <g class="eyes-open"><circle cx="47" cy="46" r="4" fill="#241535"></circle><circle cx="73" cy="46" r="4" fill="#241535"></circle><circle cx="48.4" cy="44.6" r="1.4" fill="#fff"></circle><circle cx="74.4" cy="44.6" r="1.4" fill="#fff"></circle></g>
+          <g class="eyes-happy" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M43 47 q4 -5 8 0"></path><path d="M69 47 q4 -5 8 0"></path></g>
+          <g class="eyes-sleep" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M43 46 q4 3.5 8 0"></path><path d="M69 46 q4 3.5 8 0"></path></g>
+          <ellipse cx="60" cy="57" rx="4" ry="3" fill="#241535"></ellipse>
+          <path class="dog-mouth" d="M56 61.5 q4 5 8 0z" fill="#ff6fa8" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path>
           </g>
-          <g class="dog-arm-l"><circle class="pom" cx="34" cy="64" r="10" fill="#ffda32" stroke="#241535" stroke-width="3" stroke-linejoin="round"></circle><circle cx="38" cy="70" r="7" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></circle></g>
-          <g class="dog-arm-r"><circle class="pom" cx="92" cy="64" r="10" fill="#7ceee5" stroke="#241535" stroke-width="3" stroke-linejoin="round"></circle><circle cx="86" cy="70" r="7" fill="#f3a64b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></circle></g>
-        </g>
-        <text class="dog-z" x="96" y="18">z</text><text class="dog-z dog-z2" x="106" y="8">Z</text>
+          <g class="dog-arm-l"><circle class="pom" cx="34" cy="80" r="9" fill="#ffda32" stroke="#241535" stroke-width="2.5"></circle><circle cx="40" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
+          <g class="dog-arm-r"><circle class="pom" cx="86" cy="80" r="9" fill="#7ceee5" stroke="#241535" stroke-width="2.5"></circle><circle cx="80" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
+          </g>
+        <text class="dog-z" x="100" y="60">z</text><text class="dog-z dog-z2" x="108" y="50">Z</text>
       </svg>
-      <div class="dog-bubble">{{ dogLine }}</div>
+      <div class="dog-bubble"><small class="dog-name">ちくわ</small>{{ dogLine }}</div>
     </div>
 
     <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
@@ -1399,9 +1397,9 @@ class Component extends DCLogic {
     if (mood === 'win') return 'やったワン！！最高のご主人だワン！';
     if (mood === 'sleep') return 'zzz… まってるワン';
     if (mood === 'hype') return 'ラスト' + s.secondsLeft + '秒！ワオーン！！';
-    if (mood === 'cheer') return pick(['がんばれワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
+    if (mood === 'cheer') return pick(['がんばれワン！', 'ちくわも応援してるワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
     if (mood === 'alert') return pick(['つぎはボス戦だワン！！', '気合いいれるワン！', 'ラスト1種目！いけるワン！']);
-    if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
+    if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ちくわもハッハッだワン',  'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
     return s.secondsLeft <= 3 ? 'いくワン！' : pick(['準備はいいワン？', 'いっしょにがんばるワン！', '体をほぐすワン！']);
   }
 
