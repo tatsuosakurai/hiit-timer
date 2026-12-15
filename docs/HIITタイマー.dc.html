@@ -1035,6 +1035,9 @@
     </sc-if>
 
     <div class="sel-grid" data-shuffle="{{ shufflePressed }}">
+      <button class="sel-tile sel-random hiit-shuffle" onClick="{{ toggleShuffle }}" aria-pressed="{{ shufflePressed }}" title="スタートごとに種目の順番をシャッフル">
+        <span class="st-emoji" aria-hidden="true">🎲</span><span class="st-name">ランダム<br>{{ shuffleState }}</span>
+      </button>
       <sc-for list="{{ exerciseRows }}" as="row" hint-placeholder-count="6">
         <button class="sel-tile" data-on="{{ row.on }}" data-tone="{{ row.tone }}" onClick="{{ row.onPick }}" aria-pressed="{{ row.on }}" aria-label="{{ row.name }}">
           <span class="st-emoji" aria-hidden="true">{{ row.icon }}</span>
@@ -1043,9 +1046,6 @@
           <sc-if value="{{ row.isOn }}"><em class="st-cursor" aria-hidden="true">1P</em></sc-if>
         </button>
       </sc-for>
-      <button class="sel-tile sel-random hiit-shuffle" onClick="{{ toggleShuffle }}" aria-pressed="{{ shufflePressed }}" title="スタートごとに種目の順番をシャッフル">
-        <span class="st-emoji" aria-hidden="true">🎲</span><span class="st-name">ランダム<br>{{ shuffleState }}</span>
-      </button>
       <button class="sel-tile sel-add" onClick="{{ addExercise }}" aria-label="種目を追加">
         <span class="st-emoji" aria-hidden="true">＋</span><span class="st-name">NEW<br>追加</span>
       </button>
@@ -1188,7 +1188,7 @@ class Component extends DCLogic {
     screen: 'setup',
     workTime: 20, restTime: 10, prepTime: 10, sets: 1,
     exercises: ['腕立て', '腕立て(脇締め)', 'スクワット', '片足スクワット(右)', '片足スクワット(左)', '片足スクワットツイスト(右)', '片足スクワットツイスト(左)', 'バックランジ', 'バックランジニーアップ', 'マウンテンクライマー', 'マウンテンクライマー(ツイスト)', 'バービー', 'ニーアップ'],
-    shuffle: false, sound: true, sel: 0,
+    shuffle: true, sound: true, sel: 0,
     seq: [], setOrders: [], idx: 0, secondsLeft: 0, paused: false,
   };
 
