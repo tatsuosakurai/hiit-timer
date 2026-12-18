@@ -595,6 +595,13 @@
   .sel-portrait {flex:0 0 116px;height:116px;display:grid;place-items:center;border:3px solid #241535;border-radius:4px;overflow:hidden;position:relative;
     background:repeating-conic-gradient(from 3deg,#24153533 0 5deg,transparent 5deg 15deg),radial-gradient(circle,#fffdf9 0 22%,var(--tone) 60%)}
   .sel-emoji {font-size:68px;line-height:1;filter:drop-shadow(3px 3px 0 #241535)}
+  .sel-emoji {transform:perspective(260px) rotateY(calc(var(--tx,0) * 26deg)) rotateX(calc(var(--ty,0) * -26deg)) translateZ(14px);transition:transform .14s ease-out}
+  .sel-portrait::before {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--glare,0);transition:opacity .2s;
+    background:radial-gradient(circle at calc(50% + var(--tx,0) * 50%) calc(50% + var(--ty,0) * 50%),#ffffffcc,#ffffff00 55%);mix-blend-mode:soft-light}
+  .trail-spark {position:fixed;z-index:9000;pointer-events:none;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);background:var(--c);
+    clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px var(--c));animation:trail-fade .7s ease-out forwards}
+  @keyframes trail-fade {0% {scale:1.3;rotate:0deg} 100% {scale:0;rotate:200deg;translate:var(--dx) var(--dy);opacity:.2}}
+  @media (prefers-reduced-motion:reduce) { .trail-spark {display:none} .sel-emoji {transform:none;transition:none} .sel-portrait::before {display:none} }
   .sel-info {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
   .sel-kicker {display:table;background:#241535;color:#ffda32;padding:2px 8px;font:italic 900 11px/1.3 system-ui,sans-serif;letter-spacing:.1em}
   .sel-name {width:100%;min-width:0;border:none;outline:none;background:none;padding:2px 0;border-bottom:3px solid #241535;
@@ -1434,6 +1441,32 @@ class Component extends DCLogic {
   }
 
   // 実行画面のボタンを押したときの手応え(潰れ＋リング＋星)。最初のスタート時に1回だけ仕掛ける
+  // 指・カーソルの軌跡に星の粒を残す ＋ 選択カードを3Dで傾ける
+  trail() {
+    if (this.onTrail) return;
+    let lx = -99, ly = -99, live = 0;
+    const colors = ['#ffda32', '#ff4e9b', '#7ceee5'];
+    this.onTrail = e => {
+      if (this.reducedMotion()) return;
+      const stage = e.target && e.target.closest && e.target.closest('.sel-stage');
+      const pt = document.querySelector('.sel-portrait');
+      if (pt) {
+        if (stage) { const r = stage.getBoundingClientRect(); pt.style.setProperty('--tx', Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)).toFixed(2)); pt.style.setProperty('--ty', Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2)).toFixed(2)); pt.style.setProperty('--glare', '1'); }
+        else { pt.style.setProperty('--tx', '0'); pt.style.setProperty('--ty', '0'); pt.style.setProperty('--glare', '0'); }
+      }
+      if (e.pointerType !== 'mouse' && !e.buttons && !(e.pressure > 0)) return;
+      if (Math.hypot(e.clientX - lx, e.clientY - ly) < 16 || live > 28) return;
+      lx = e.clientX; ly = e.clientY; live++;
+      const el = document.createElement('i'); el.className = 'trail-spark'; el.setAttribute('aria-hidden', 'true');
+      const a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 18;
+      el.style.cssText = 'left:' + lx + 'px;top:' + ly + 'px;--s:' + (16 + Math.random() * 12 | 0) + 'px;--c:' + colors[Math.random() * 3 | 0] + ';--dx:' + (Math.cos(a) * d | 0) + 'px;--dy:' + (Math.sin(a) * d - 12 | 0) + 'px;';
+      document.body.appendChild(el);
+      setTimeout(() => { el.remove(); live--; }, 720);
+    };
+    document.addEventListener('pointermove', this.onTrail, { passive: true });
+    document.addEventListener('pointerleave', this.onTrail, { passive: true });
+  }
+
   juice() {
     if (this.onJuice) return;
     this.onJuice = e => {
@@ -1910,6 +1943,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
+    this.trail();
     const s = this.state;
     const colors = { work: 'var(--color-accent-3)', rest: 'var(--color-accent-2)', prep: 'var(--color-warning)', done: 'var(--color-success)' };
     const tints = { work: 'var(--color-work-tint)', rest: 'var(--color-rest-tint)', prep: 'var(--color-prep-tint)', done: 'var(--color-success-tint)' };
