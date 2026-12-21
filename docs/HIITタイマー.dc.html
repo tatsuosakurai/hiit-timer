@@ -495,6 +495,16 @@
     font:italic 1000 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;
     paint-order:stroke fill;-webkit-text-stroke:4px #241535;text-shadow:2px 3px #241535}
   .live-score {position:relative}
+  .reels {display:flex;height:1em;line-height:1;overflow:hidden;padding:0 2px;margin:0 -2px}
+  .reel {display:block;width:.64em;height:1em;overflow:hidden;position:relative}
+  .reel i {display:flex;flex-direction:column;font-style:inherit;transition:translate .55s cubic-bezier(.2,1.5,.4,1)}
+  .reel i b {display:block;height:1em;line-height:1;text-align:center;font:inherit}
+  .live-score.jackpot {animation:jp-shake .45s linear}
+  .live-score.jackpot .reels {animation:jp-flash .6s ease-out}
+  .live-score.jackpot .reel i {filter:blur(.6px)}
+  @keyframes jp-shake {0%,100% {translate:0 0} 15% {translate:calc(var(--amp) * -1) calc(var(--amp) * .5)} 30% {translate:var(--amp) calc(var(--amp) * -.6)} 45% {translate:calc(var(--amp) * -.7) 0} 60% {translate:calc(var(--amp) * .5) calc(var(--amp) * .4)} 80% {translate:calc(var(--amp) * -.25) 0}}
+  @keyframes jp-flash {0% {color:#ffda32;scale:1.35;filter:drop-shadow(0 0 6px #ffda32)} 100% {scale:1}}
+  @media (prefers-reduced-motion:reduce) { .reel i {transition:none} .live-score.jackpot,.live-score.jackpot .reels {animation:none} .live-score.jackpot .reel i {filter:none} }
   .live-rank {position:absolute;left:100%;top:50%;margin-left:6px;translate:0 -40%;display:grid;place-items:center;width:26px;height:26px;border-radius:5px;transform:skew(-10deg);
     background:#fffdf9;color:#241535;border:3px solid #241535;box-shadow:2px 2px #241535;-webkit-text-stroke:0;text-shadow:none;font:italic 1000 16px/1 system-ui,sans-serif}
   .live-rank[data-rank="B"] {background:#7ceee5}
@@ -1156,7 +1166,7 @@
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="var(--color-ink-2)" stroke-width="2.4" stroke-linecap="round"></path></svg>
       </button>
-      <div class="live-score" aria-hidden="true"><small>SCORE</small>{{ scoreLabel }}<b class="live-rank" data-rank="{{ liveRank }}">{{ liveRank }}</b></div>
+      <div class="live-score" aria-hidden="true"><small>SCORE</small><span class="reels"><sc-for list="{{ scoreDigits }}" as="d" hint-placeholder-count="6"><span class="reel"><i style="{{ d.style }}"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b></i></span></sc-for></span><b class="live-rank" data-rank="{{ liveRank }}">{{ liveRank }}</b></div>
       <div style="display:flex;align-items:center;gap:var(--space-xs);">
         <div style="min-width:40px;text-align:right;font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--color-ink-2);">{{ progressLabel }}</div>
         <button class="sound-toggle" onClick="{{ toggleSound }}" aria-label="{{ soundAria }}" aria-pressed="{{ soundPressed }}">{{ soundIcon }}</button>
@@ -1725,6 +1735,14 @@ class Component extends DCLogic {
     tick(); this.nsTimer = setInterval(tick, 45);
   }
 
+  // 大きく加点したとき、スコアのリールを揺らして光らせる（揺れ幅は加点額に比例）
+  jackpotFx(pts) {
+    const ls = document.querySelector('.live-score'); if (!ls || this.reducedMotion()) return;
+    ls.style.setProperty('--amp', Math.min(9, 2 + pts / 300).toFixed(1) + 'px');
+    ls.classList.remove('jackpot'); void ls.offsetWidth; ls.classList.add('jackpot');
+    clearTimeout(this.jpTimer); this.jpTimer = setTimeout(() => ls.classList.remove('jackpot'), 650);
+  }
+
   // 休憩中にスポーツ中継風のスタッツ帯をスライドインさせる
   statsFx(seq, idx) {
     document.querySelectorAll('.stat-bar').forEach(e => e.remove());
@@ -1953,6 +1971,7 @@ class Component extends DCLogic {
     if (s.seq[s.idx].type === 'work') {
       this.clearedN = (this.clearedN || 0) + 1; this.streak = (this.streak || 0) + 1;
       this.bestStreak = Math.max(this.bestStreak || 0, this.streak);
+      this.jackpotFx(1000 + this.streak * 100);
       this.score += 1000 + this.streak * 100; // やり切りボーナス(判定ポップの表示と同じ額)
       if (nx.type === 'done' && this.rankOf(s.seq) === 'S') this.score += 5000;
     }
@@ -2100,7 +2119,7 @@ class Component extends DCLogic {
       urgent: (!s.paused && !isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'yes' : '',
       hypeLabel: this.hype(s, cur), showHype: cur.type === 'work', combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2,
       again: () => this.start(), rank: this.rankOf(s.seq),
-      scoreLabel: String(this.score || 0).padStart(6, '0'), liveRank: this.rankOf(s.seq || []),
+      scoreLabel: String(this.score || 0).padStart(6, '0'), scoreDigits: [...String(this.score || 0).padStart(6, '0')].map((c, i, a) => ({ style: 'translate:0 ' + (-(+c)) + 'em;transition-delay:' + ((a.length - 1 - i) * 45) + 'ms;' })), liveRank: this.rankOf(s.seq || []),
       fever: !isDone && (this.streak || 0) >= 3, feverMode: (!isDone && (this.streak || 0) >= 3) ? 'yes' : '',
       soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '効果音をオフにする' : '効果音をオンにする',
       toggleSound: () => { this.audio(); this.setState(st => ({ sound: !st.sound })); },
