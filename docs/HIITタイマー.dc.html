@@ -809,6 +809,14 @@
   .dog-zone[data-mood="hype"] .eyes-happy,.dog-zone[data-mood="win"] .eyes-happy,.dog-zone[data-mood="rest"] .eyes-happy {display:inline}
   .dog-zone[data-mood="sleep"] .eyes-open,.dog-zone[data-mood="sleep"] .dog-mouth {display:none}
   .dog-zone[data-mood="sleep"] .eyes-sleep,.dog-zone[data-mood="sleep"] .dog-z {display:inline}
+  .dog .santa-hat {display:none}
+  .dog-zone[data-xmas="yes"] .santa-hat {display:inline}
+  .xmas-snow {position:fixed;inset:0;z-index:8980;pointer-events:none;overflow:hidden}
+  .xmas-snow i {position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);background:var(--c);opacity:.85;
+    clip-path:polygon(50% 0,58% 36%,93% 25%,64% 50%,93% 75%,58% 64%,50% 100%,42% 64%,7% 75%,36% 50%,7% 25%,42% 36%);
+    filter:drop-shadow(1px 1px 0 #24153566);animation:snow-fall var(--d) linear var(--dl) infinite}
+  @keyframes snow-fall {0% {translate:0 0;rotate:0deg} 50% {translate:var(--sw) 50vh} 100% {translate:0 calc(100vh + 48px);rotate:360deg}}
+  @media (prefers-reduced-motion:reduce) { .xmas-snow {display:none} }
   .dog-name {position:absolute;top:-11px;left:10px;padding:0 8px;background:#b8652e;color:#fff;border:2px solid #241535;border-radius:4px;transform:skew(-8deg);font:italic 900 10px/1.4 system-ui,sans-serif;letter-spacing:.1em}
   .dog-bubble {margin-top:6px}
   .dog-z {fill:#241535;font:italic 900 14px/1 system-ui,sans-serif}
@@ -1214,7 +1222,7 @@
       <div class="race-lane"><sc-for list="{{ raceMarks }}" as="m"><i class="race-mark" data-on="{{ m.on }}" style="left:{{ m.left }}%;"></i></sc-for><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
       <i class="race-flag"></i><strong>{{ racePercent }}%</strong>
     </div>
-    <div class="dog-zone" data-mood="{{ dogMood }}">
+    <div class="dog-zone" data-mood="{{ dogMood }}" data-xmas="{{ xmasMode }}">
       <svg class="dog" viewBox="0 0 120 104" aria-hidden="true">
         <ellipse class="dog-shadow" cx="60" cy="100" rx="28" ry="4" fill="#24153533"></ellipse>
           <g class="dog-jump">
@@ -1232,6 +1240,7 @@
           <g class="eyes-sleep" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M43 46 q4 3.5 8 0"></path><path d="M69 46 q4 3.5 8 0"></path></g>
           <ellipse cx="60" cy="57" rx="4" ry="3" fill="#241535"></ellipse>
           <path class="dog-mouth" d="M56 61.5 q4 5 8 0z" fill="#ff6fa8" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path>
+          <g class="santa-hat"><path d="M38 34 C40 20 52 12 64 13 C76 14 86 18 94 12 C92 22 86 28 82 34Z" fill="#ff3b5c" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M44 30 C52 22 62 20 70 22" stroke="#ff8fa3" stroke-width="2.5" fill="none" stroke-linecap="round"></path><rect x="35" y="30" width="50" height="9" rx="4.5" fill="#fffdf9" stroke="#241535" stroke-width="3"></rect><circle cx="95" cy="12" r="6" fill="#fffdf9" stroke="#241535" stroke-width="3"></circle></g>
           </g>
           <g class="dog-arm-l"><circle class="pom" cx="34" cy="80" r="9" fill="#ffda32" stroke="#241535" stroke-width="2.5"></circle><circle cx="40" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
           <g class="dog-arm-r"><circle class="pom" cx="86" cy="80" r="9" fill="#7ceee5" stroke="#241535" stroke-width="2.5"></circle><circle cx="80" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
@@ -1485,10 +1494,26 @@ class Component extends DCLogic {
     if (mood === 'win') return 'やったワン！！最高のご主人だワン！';
     if (mood === 'sleep') return 'zzz… まってるワン';
     if (mood === 'hype') return 'ラスト' + s.secondsLeft + '秒！ワオーン！！';
+    if (this.isXmas() && (mood === 'cheer' || mood === 'rest') && (s.idx + step) % 4 === 1) return mood === 'cheer' ? 'メリークリスマス！がんばれワン！' : 'ちくわへのプレゼントは… ご主人の汗だワン！';
     if (mood === 'cheer') return pick(['がんばれワン！', 'ちくわも応援してるワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
     if (mood === 'alert') return pick(['つぎはボス戦だワン！！', '気合いいれるワン！', 'ラスト1種目！いけるワン！']);
     if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ちくわもハッハッだワン',  'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
     return s.secondsLeft <= 3 ? 'いくワン！' : pick(['準備はいいワン？', 'いっしょにがんばるワン！', '体をほぐすワン！']);
+  }
+
+  // 12/20〜12/25 はクリスマス期間：雪（テーマ色の結晶）を降らせ、ちくわにサンタ帽
+  isXmas() { const d = new Date(); return d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 25; }
+  snow() {
+    if (this.snowOn || !this.isXmas() || this.reducedMotion()) return;
+    this.snowOn = true;
+    const el = document.createElement('div'); el.className = 'xmas-snow'; el.setAttribute('aria-hidden', 'true');
+    const colors = ['#fffdf9', '#fffdf9', '#ffda32', '#7ceee5', '#ff4e9b'];
+    for (let i = 0; i < 22; i++) {
+      const f = document.createElement('i'), d = 7 + Math.random() * 7;
+      f.style.cssText = '--x:' + (Math.random() * 100).toFixed(1) + '%;--s:' + (8 + Math.random() * 10 | 0) + 'px;--c:' + colors[i % colors.length] + ';--d:' + d.toFixed(1) + 's;--dl:' + (-Math.random() * d).toFixed(1) + 's;--sw:' + ((Math.random() - .5) * 60 | 0) + 'px;';
+      el.appendChild(f);
+    }
+    document.body.appendChild(el);
   }
 
   // 実行画面のボタンを押したときの手応え(潰れ＋リング＋星)。最初のスタート時に1回だけ仕掛ける
@@ -2027,7 +2052,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    this.trail();
+    this.trail(); this.snow();
     const s = this.state;
     const colors = { work: 'var(--color-accent-3)', rest: 'var(--color-accent-2)', prep: 'var(--color-warning)', done: 'var(--color-success)' };
     const tints = { work: 'var(--color-work-tint)', rest: 'var(--color-rest-tint)', prep: 'var(--color-prep-tint)', done: 'var(--color-success-tint)' };
@@ -2119,7 +2144,7 @@ class Component extends DCLogic {
       urgent: (!s.paused && !isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'yes' : '',
       hypeLabel: this.hype(s, cur), showHype: cur.type === 'work', combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2,
       again: () => this.start(), rank: this.rankOf(s.seq),
-      scoreLabel: String(this.score || 0).padStart(6, '0'), scoreDigits: [...String(this.score || 0).padStart(6, '0')].map((c, i, a) => ({ style: 'translate:0 ' + (-(+c)) + 'em;transition-delay:' + ((a.length - 1 - i) * 45) + 'ms;' })), liveRank: this.rankOf(s.seq || []),
+      scoreLabel: String(this.score || 0).padStart(6, '0'), xmasMode: this.isXmas() ? 'yes' : '', scoreDigits: [...String(this.score || 0).padStart(6, '0')].map((c, i, a) => ({ style: 'translate:0 ' + (-(+c)) + 'em;transition-delay:' + ((a.length - 1 - i) * 45) + 'ms;' })), liveRank: this.rankOf(s.seq || []),
       fever: !isDone && (this.streak || 0) >= 3, feverMode: (!isDone && (this.streak || 0) >= 3) ? 'yes' : '',
       soundIcon: s.sound ? '🔊' : '🔇', soundPressed: s.sound ? 'true' : 'false', soundAria: s.sound ? '効果音をオフにする' : '効果音をオンにする',
       toggleSound: () => { this.audio(); this.setState(st => ({ sound: !st.sound })); },
