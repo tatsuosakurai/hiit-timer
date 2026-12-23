@@ -196,6 +196,8 @@
     .scoreboard[data-phase="work"] .aurora i:nth-child(2) {animation-duration:5.5s}
     .scoreboard[data-fever="yes"] .aurora i {animation-duration:3.2s !important}
   }
+  .eq {position:absolute;left:0;bottom:0;width:100%;height:190px;z-index:-1;pointer-events:none;mask:linear-gradient(transparent,#000 35%)}
+  @media (prefers-reduced-motion:reduce) { .eq {display:none} }
   @keyframes au-a {0% {translate:-38% -34%;scale:1} 50% {translate:10% -40%;scale:1.25} 100% {translate:30% -10%;scale:.9}}
   @keyframes au-b {0% {translate:40% 10%;scale:1.1} 50% {translate:-10% -20%;scale:.85} 100% {translate:-40% 20%;scale:1.2}}
   @keyframes au-c {0% {translate:-20% 42%;scale:.95} 50% {translate:35% 30%;scale:1.2} 100% {translate:0% -5%;scale:1}}
@@ -1169,6 +1171,7 @@
   <sc-if value="{{ isRunning }}">
   <div class="scoreboard" data-phase="{{ phaseType }}" data-finale="{{ finaleMode }}" data-urgent="{{ urgent }}" data-fever="{{ feverMode }}" data-paused="{{ pausedMode }}" style="height:100%;display:flex;flex-direction:column;background:{{ bgTint }};transition:background 0.4s;">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas class="eq" aria-hidden="true"></canvas>
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:max(var(--space-xl),calc(env(safe-area-inset-top) + var(--space-lg))) 24px 0;">
       <button aria-label="メニューに戻る" onClick="{{ stop }}" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--color-overlay);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
@@ -1317,7 +1320,7 @@ class Component extends DCLogic {
   // ===== 効果音(Web Audio) =====
   audio() {
     try {
-      if (!this.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ac = new AC(); }
+      if (!this.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ac = new AC(); this.an = this.ac.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0.6; this.an.connect(this.ac.destination); }
       if (this.ac.state === 'suspended') this.ac.resume();
       return this.ac;
     } catch (e) { return null; }
@@ -1331,7 +1334,7 @@ class Component extends DCLogic {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); g.connect(this.an); o.start(t); o.stop(t + dur + 0.05);
   }
 
   noise(at, dur, vol) {
@@ -1339,7 +1342,7 @@ class Component extends DCLogic {
     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(ac.destination); src.start(t);
+    src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(this.an); src.start(t);
   }
 
   sfx(kind, n) {
@@ -1760,6 +1763,42 @@ class Component extends DCLogic {
     tick(); this.nsTimer = setInterval(tick, 45);
   }
 
+  // 画面下のイコライザー：鳴っている効果音を解析して棒を跳ねさせる（消音中は1秒ごとの拍だけで動く）
+  eqFx() {
+    cancelAnimationFrame(this.eqRaf);
+    if (this.reducedMotion()) return;
+    const N = 18, SEG = 12, lv = new Array(N).fill(0), pk = new Array(N).fill(0);
+    let last = 0, sec = -1, kick = 0, data = null;
+    const loop = now => {
+      const st = this.state; if (st.screen !== 'running') return;
+      this.eqRaf = requestAnimationFrame(loop);
+      if (now - last < 32) return; last = now; // 電池のため約30fps
+      const cv = document.querySelector('.scoreboard .eq'); if (!cv) return;
+      const cur = (st.seq || [])[st.idx] || {}, w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      if (st.secondsLeft !== sec) { sec = st.secondsLeft; if (!st.paused) kick = cur.type === 'work' ? (sec <= 3 ? 1 : .75) : .4; }
+      kick *= .94;
+      const an = st.sound && this.an; if (an) { data = data || new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data); }
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const cols = cur.type === 'work' ? ['#ffda32', '#fffdf9', '#7ceee5'] : ['#ff4e9b', '#ffda32', '#fffdf9'], bw = w / N, sh = h / SEG;
+      for (let i = 0; i < N; i++) {
+        let a = 0;
+        if (an) { const hz = this.ac.sampleRate / an.fftSize, lo = Math.floor(60 * Math.pow(130, i / N) / hz), hi = Math.max(lo + 1, Math.floor(60 * Math.pow(130, (i + 1) / N) / hz)); for (let b = lo; b < hi && b < data.length; b++) a = Math.max(a, data[b] / 255); }
+        const beat = kick * (.45 + .55 * Math.abs(Math.sin(i * 1.7 + sec * 2.3))), idle = st.paused ? 0 : .1 + .06 * Math.sin(now / 260 + i * .8);
+        const v = Math.min(1, Math.max(a, beat, idle));
+        lv[i] = v > lv[i] ? v : lv[i] * .91; pk[i] = Math.max(lv[i], pk[i] - .014);
+        const n = Math.round(lv[i] * SEG), top = Math.round(pk[i] * SEG);
+        for (let k = 0; k < SEG; k++) {
+          if (k >= n && k !== top - 1) continue;
+          const x = i * bw + 3, y = h - (k + 1) * sh + 3;
+          g.fillStyle = '#241535'; g.fillRect(x + 2, y + 2, bw - 6, sh - 5);
+          g.fillStyle = cols[k < 5 ? 0 : k < 9 ? 1 : 2]; g.fillRect(x, y, bw - 6, sh - 5);
+        }
+      }
+    };
+    this.eqRaf = requestAnimationFrame(loop);
+  }
+
   // 大きく加点したとき、スコアのリールを揺らして光らせる（揺れ幅は加点額に比例）
   jackpotFx(pts) {
     const ls = document.querySelector('.live-score'); if (!ls || this.reducedMotion()) return;
@@ -1967,7 +2006,7 @@ class Component extends DCLogic {
       const setOrders = this.makeOrders(s, s.shuffle);
       const seq = this.computeSeq(s, setOrders);
       return { screen: 'running', seq, setOrders, knockout: false, idx: 0, secondsLeft: seq[0].duration, paused: false };
-    }, () => { this.vsFx(this.state.seq); this.enter(this.state.seq, 0); this.run(); });
+    }, () => { this.vsFx(this.state.seq); this.enter(this.state.seq, 0); this.run(); this.eqFx(); });
   }
 
   run() {
