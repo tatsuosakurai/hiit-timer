@@ -607,6 +607,16 @@
   .fv-band small {display:block;margin-top:4px;color:#fff;font:italic 1000 clamp(16px,6vw,26px)/1 system-ui,sans-serif;letter-spacing:.14em}
   @keyframes fv-flash {0% {opacity:.92} 100% {opacity:0}}
   /* 運動中、1秒ごとにリングのまわりで弾けるヒット加点(JS で body 直下に生成) */
+  .giongo {position:fixed;z-index:8989;pointer-events:none;display:grid;justify-items:center;translate:0 -50%;animation:gg-out 1.1s linear forwards}
+  .giongo[data-side="l"] {left:4px;rotate:-5deg} .giongo[data-side="r"] {right:4px;rotate:5deg}
+  .giongo b {display:block;margin-bottom:-.16em;color:#ffda32;font:1000 calc(44px + var(--i) * 6px)/1 system-ui,sans-serif;paint-order:stroke fill;-webkit-text-stroke:9px #241535;text-shadow:4px 5px 0 #7ceee5;rotate:var(--tilt);
+    animation:gg-slam .2s calc(var(--i) * 65ms) cubic-bezier(.2,1.6,.4,1) backwards,gg-rattle .09s calc(var(--i) * 65ms + .2s) linear 5}
+  .giongo[data-side="r"] b {color:#fffdf9;text-shadow:4px 5px 0 #ffda32}
+  .giongo[data-fever="yes"] b {color:#ff4e9b;-webkit-text-stroke-color:#fffdf9;text-shadow:4px 5px 0 #241535}
+  @keyframes gg-slam {0% {scale:2.6;opacity:0} 100% {scale:1;opacity:1}}
+  @keyframes gg-rattle {0%,100% {translate:0 0} 25% {translate:-2px 2px} 75% {translate:2px -2px}}
+  @keyframes gg-out {0%,82% {opacity:1;scale:1} 100% {opacity:0;scale:1.18}}
+  @media (prefers-reduced-motion:reduce) { .giongo {display:none} }
   .hit-pop {position:fixed;z-index:8990;pointer-events:none;translate:-50% -50%;display:grid;place-items:center;animation:hp-life .85s ease-out forwards}
   .hit-pop::before {content:"";grid-area:1/1;width:64px;height:64px;background:#ffda32;
     clip-path:polygon(50% 0,61% 27%,85% 15%,73% 39%,100% 50%,73% 61%,85% 85%,61% 73%,50% 100%,39% 73%,15% 85%,27% 61%,0 50%,27% 39%,15% 15%,39% 27%);
@@ -1638,6 +1648,26 @@ class Component extends DCLogic {
   }
 
   // 運動中の1秒ごとの加点。リングのまわりのどこかで弾ける
+  // 漫画の描き文字。種目に合った擬音を、3秒ごとにリングの左右へ交互に縦書きで叩き込む
+  giongoOf(name) {
+    const n = name || '';
+    const table = [['マウンテン', ['ダダダダ', 'ガガガッ']], ['バービー', ['ドカーン', 'ズドーン']], ['ジャンプ', ['ビョーン', 'ドンッ']], ['ツイスト', ['ギュルル', 'グイーン']], ['スクワット', ['ズシーン', 'グググッ']], ['腕立て', ['グググッ', 'ムキッ！']], ['ランジ', ['ザザッ！', 'ズバッ！']], ['ニーアップ', ['シュバッ', 'バババッ']], ['プランク', ['ギギギッ', 'プルプル']], ['腹筋', ['ギュギュ', 'メラメラ']]];
+    const hit = table.find(t => n.indexOf(t[0]) >= 0);
+    return hit ? hit[1] : ['ドドドッ', 'ウオォ！'];
+  }
+  giongoFx(name, sec, fever) {
+    if (this.reducedMotion()) return;
+    const ring = document.querySelector('.score-ring'); if (!ring) return;
+    const r = ring.getBoundingClientRect(), turn = Math.floor(sec / 3), left = turn % 2 === 0, words = this.giongoOf(name);
+    document.querySelectorAll('.giongo').forEach(e => e.remove());
+    const el = document.createElement('div'); el.className = 'giongo'; el.setAttribute('aria-hidden', 'true');
+    el.dataset.side = left ? 'l' : 'r'; if (fever) el.dataset.fever = 'yes';
+    el.style.top = (r.top + r.height * .54) + 'px';
+    [...words[turn % words.length]].forEach((c, i) => { const b = document.createElement('b'); b.textContent = c === 'ー' ? '｜' : c; b.style.cssText = '--i:' + i + ';--tilt:' + (i % 2 ? 7 : -8) + 'deg;'; el.appendChild(b); });
+    document.body.appendChild(el);
+    this.sfx('impact'); setTimeout(() => el.remove(), 1150);
+  }
+
   hitFx(pts, fever) {
     if (this.reducedMotion()) return;
     const ring = document.querySelector('.score-ring'); if (!ring) return;
@@ -1959,7 +1989,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -2062,7 +2092,7 @@ class Component extends DCLogic {
     this.shownRank = 'C'; clearTimeout(this.ruTimer); clearTimeout(this.statTimer); this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
     this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer); clearTimeout(this.giftTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost').forEach(el => el.remove());
     this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
@@ -2090,7 +2120,7 @@ class Component extends DCLogic {
       const resting = s.seq[s.idx].type === 'rest', level = resting ? Math.round(10 * (s.seq[s.idx].duration - n + 1) / s.seq[s.idx].duration) : 0;
       if (resting) { this.chargeFx(level); if (n === 1) this.sfx('max'); else if (n > 3) this.sfx('charge', level); }
       if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); } else if (working) this.sfx('hit', fever);
-      if (working && n > 3) { this.hitFx(pts, fever); this.ghostFx(s.secondsLeft >= 60 ? Math.floor(s.secondsLeft / 60) + ':' + String(s.secondsLeft % 60).padStart(2, '0') : String(s.secondsLeft), fever); }
+      if (working && n > 3) { const cur = s.seq[s.idx]; if (n % 3 === 0 && cur.duration - n >= 3) this.giongoFx(cur.name, n, fever); else this.hitFx(pts, fever); this.ghostFx(s.secondsLeft >= 60 ? Math.floor(s.secondsLeft / 60) + ':' + String(s.secondsLeft % 60).padStart(2, '0') : String(s.secondsLeft), fever); }
       return;
     }
     const ni = s.idx + 1;
@@ -2137,7 +2167,7 @@ class Component extends DCLogic {
     clearInterval(this.t); this.t = null; this.releaseWake();
     (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost').forEach(el => el.remove());
     clearTimeout(this.giftTimer); this.setState({ screen: 'setup', paused: false, gift: null });
   }
 
