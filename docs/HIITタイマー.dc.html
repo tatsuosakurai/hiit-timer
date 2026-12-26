@@ -607,6 +607,18 @@
   .fv-band small {display:block;margin-top:4px;color:#fff;font:italic 1000 clamp(16px,6vw,26px)/1 system-ui,sans-serif;letter-spacing:.14em}
   @keyframes fv-flash {0% {opacity:.92} 100% {opacity:0}}
   /* 運動中、1秒ごとにリングのまわりで弾けるヒット加点(JS で body 直下に生成) */
+  .glass {position:fixed;inset:0;z-index:8985;pointer-events:none;overflow:hidden}
+  .glass g {display:none}
+  .glass[data-stage="1"] g[data-s="1"],.glass[data-stage="2"] g:not([data-s="3"]),.glass[data-stage="3"] g {display:inline}
+  .glass[data-stage] svg {display:block;animation:gl-jolt .16s linear}
+  .glass[data-stage="2"] svg {animation-name:gl-jolt2} .glass[data-stage="3"] svg {animation-name:gl-jolt3}
+  .glass.broken {z-index:9001}
+  .glass.broken i {position:absolute;animation:gl-fly .95s var(--dl) cubic-bezier(.15,.6,.5,1) both}
+  @keyframes gl-jolt {0%,100% {translate:0 0} 30% {translate:-4px 3px} 65% {translate:4px -2px}}
+  @keyframes gl-jolt2 {0%,100% {translate:0 0} 30% {translate:6px -4px} 65% {translate:-5px 3px}}
+  @keyframes gl-jolt3 {0%,100% {translate:0 0} 30% {translate:-8px 6px} 65% {translate:8px -5px}}
+  @keyframes gl-fly {0% {translate:0 0;opacity:1} 70% {opacity:1} 100% {translate:var(--dx) calc(var(--dy) + 260px);rotate:var(--rz);scale:.45;opacity:0}}
+  @media (prefers-reduced-motion:reduce) { .glass {display:none} }
   .giongo {position:fixed;z-index:8989;pointer-events:none;display:grid;justify-items:center;translate:0 -50%;animation:gg-out 1.1s linear forwards}
   .giongo[data-side="l"] {left:4px;rotate:-5deg} .giongo[data-side="r"] {right:4px;rotate:5deg}
   .giongo b {display:block;margin-bottom:-.16em;color:#ffda32;font:1000 calc(44px + var(--i) * 6px)/1 system-ui,sans-serif;paint-order:stroke fill;-webkit-text-stroke:9px #241535;text-shadow:4px 5px 0 #7ceee5;rotate:var(--tilt);
@@ -1425,6 +1437,8 @@ class Component extends DCLogic {
     if (kind === 'siren') { for (let i = 0; i < 4; i++) { this.tone(660, i * 0.6, 0.3, 'sawtooth', 0.06, 880); this.tone(880, i * 0.6 + 0.3, 0.3, 'sawtooth', 0.06, 660); } this.tone(70, 0, 1.2, 'sine', 0.4, 50); }
     if (kind === 'stat') { this.noise(0, 0.12, 0.08); [880, 1175].forEach((f, i) => this.tone(f, 0.1 + i * 0.07, 0.1, 'triangle', 0.08)); }
     if (kind === 'rankup') [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.05, 0.2, 'square', 0.05));
+    if (kind === 'crack') { this.noise(0, 0.09, 0.22); this.tone(2600 - n * 400, 0, 0.06, 'square', 0.04, 900); }
+    if (kind === 'shatter') { this.noise(0, 0.4, 0.3); [2093, 2637, 3136, 2349, 3520, 2794].forEach((f, i) => this.tone(f, 0.04 + i * 0.055, 0.18, 'triangle', 0.05)); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
     if (kind === 'judge') {
       const f = 620 * (1 + Math.min(n || 1, 8) * 0.07);
@@ -1939,6 +1953,44 @@ class Component extends DCLogic {
     setTimeout(() => el.remove(), 1600);
   }
 
+  // 休憩・準備のラスト3秒で画面にヒビが広がり、運動開始の瞬間に割れて飛び散る
+  crackFx(n) {
+    if (this.reducedMotion()) return;
+    let el = document.querySelector('.glass');
+    if (!el) {
+      const ring = document.querySelector('.score-ring'); if (!ring) return;
+      const r = ring.getBoundingClientRect(), a0 = [-.8, -2.3, .75, 2.4][Math.random() * 4 | 0], N = 11, W = window.innerWidth, H = window.innerHeight;
+      const cx = r.left + r.width * (.5 + Math.cos(a0) * .42), cy = r.top + r.height * (.5 + Math.sin(a0) * .42); // 秒数を避けて縁を起点にする
+      const far = Math.hypot(W, H), rad = [0, 70, 210, far], pt = [];
+      for (let i = 0; i < N; i++) { const a = (i + (Math.random() - .5) * .55) / N * Math.PI * 2; pt.push(rad.map((d, j) => { const dd = j === 3 ? d : d * (.75 + Math.random() * .5), aa = a + (j === 3 ? 0 : (Math.random() - .5) * .16); return [cx + Math.cos(aa) * dd, cy + Math.sin(aa) * dd]; })); }
+      this.glassAt = { cx, cy, pt };
+      el = document.createElement('div'); el.className = 'glass'; el.setAttribute('aria-hidden', 'true');
+      const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1), g = [1, 2, 3].map(j => {
+        let d = ''; pt.forEach((p, i) => { d += 'M' + f(p[j - 1]) + 'L' + f(p[j]); if (j < 3 && i % 4 !== j) d += 'M' + f(p[j]) + 'L' + f(pt[(i + 1) % N][j]); });
+        return '<g data-s="' + j + '"><path d="' + d + '" stroke="#241535" stroke-width="5"></path><path d="' + d + '" stroke="#fffdf9" stroke-width="2.2"></path></g>'; }).join('');
+      el.innerHTML = '<svg width="100%" height="100%" fill="none" stroke-linejoin="round" stroke-linecap="round">' + g + '</svg>';
+      document.body.appendChild(el);
+    }
+    el.dataset.stage = 4 - n; this.sfx('crack', n); this.buzz(20 + (3 - n) * 20);
+  }
+  shatterFx(go) {
+    const old = document.querySelectorAll('.glass'); if (!old.length) return;
+    old.forEach(e => e.remove()); if (!go || this.reducedMotion() || !this.glassAt) return;
+    const { cx, cy, pt } = this.glassAt, N = pt.length, el = document.createElement('div');
+    el.className = 'glass broken'; el.setAttribute('aria-hidden', 'true');
+    const cols = ['#7ceee5', '#fffdf9', '#a9f5ee', '#ffda32', '#7ceee5', '#ff9cc8'];
+    for (let j = 2; j >= 0; j--) for (let i = 0; i < N; i++) {
+      const k = (i + 1) % N, q = [pt[i][j], pt[i][j + 1], pt[k][j + 1], pt[k][j]].map(p => [Math.max(-20, Math.min(window.innerWidth + 20, p[0])), Math.max(-20, Math.min(window.innerHeight + 20, p[1]))]);
+      const x0 = Math.min(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), w = Math.max(...q.map(p => p[0])) - x0, h = Math.max(...q.map(p => p[1])) - y0;
+      if (w < 3 || h < 3) continue;
+      const mx = x0 + w / 2 - cx, my = y0 + h / 2 - cy, m = Math.hypot(mx, my) || 1, pw = 160 + Math.random() * 220, b = document.createElement('i');
+      b.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;width:' + w + 'px;height:' + h + 'px;background:linear-gradient(' + (Math.random() * 360 | 0) + 'deg,#fffffff0,' + cols[(i * 5 + j) % 6] + ' 45%,' + cols[(i + j) % 6] + 'd0);clip-path:polygon(' + q.map(p => (p[0] - x0).toFixed(1) + 'px ' + (p[1] - y0).toFixed(1) + 'px').join(',') + ');--dx:' + (mx / m * pw | 0) + 'px;--dy:' + (my / m * pw | 0) + 'px;--rz:' + (Math.random() * 260 - 130 | 0) + 'deg;--dl:' + (j * 45 + Math.random() * 50 | 0) + 'ms;';
+      el.appendChild(b);
+    }
+    document.body.appendChild(el); this.glassAt = null; this.sfx('shatter');
+    setTimeout(() => el.remove(), 1200);
+  }
+
   // 運動開始の衝撃波
   shockFx() {
     if (this.reducedMotion()) return;
@@ -1989,7 +2041,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -2028,6 +2080,7 @@ class Component extends DCLogic {
   // フェーズに入った瞬間の演出・音・振動。cleared = 運動を時間いっぱいやり切って進んだとき
   enter(seq, idx, cleared) {
     const cur = seq[idx]; if (!cur) return;
+    this.shatterFx(cur.type === 'work');
     if (cleared) { setTimeout(() => this.sfx('bark'), 450); this.impactFx(); this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work' || cur.type === 'rest') setTimeout(() => { if (this.state.idx === idx) this.scrambleFx(); }, 30);
@@ -2092,7 +2145,7 @@ class Component extends DCLogic {
     this.shownRank = 'C'; clearTimeout(this.ruTimer); clearTimeout(this.statTimer); this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
     this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer); clearTimeout(this.giftTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost').forEach(el => el.remove());
     this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
@@ -2119,7 +2172,7 @@ class Component extends DCLogic {
       this.setState({ secondsLeft: n });
       const resting = s.seq[s.idx].type === 'rest', level = resting ? Math.round(10 * (s.seq[s.idx].duration - n + 1) / s.seq[s.idx].duration) : 0;
       if (resting) { this.chargeFx(level); if (n === 1) this.sfx('max'); else if (n > 3) this.sfx('charge', level); }
-      if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); } else if (working) this.sfx('hit', fever);
+      if (n <= 3) { this.sfx('count'); if (working) this.countFx(n); else this.crackFx(n); } else if (working) this.sfx('hit', fever);
       if (working && n > 3) { const cur = s.seq[s.idx]; if (n % 3 === 0 && cur.duration - n >= 3) this.giongoFx(cur.name, n, fever); else this.hitFx(pts, fever); this.ghostFx(s.secondsLeft >= 60 ? Math.floor(s.secondsLeft / 60) + ':' + String(s.secondsLeft % 60).padStart(2, '0') : String(s.secondsLeft), fever); }
       return;
     }
@@ -2167,7 +2220,7 @@ class Component extends DCLogic {
     clearInterval(this.t); this.t = null; this.releaseWake();
     (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost').forEach(el => el.remove());
     clearTimeout(this.giftTimer); this.setState({ screen: 'setup', paused: false, gift: null });
   }
 
