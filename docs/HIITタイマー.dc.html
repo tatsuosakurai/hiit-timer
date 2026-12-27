@@ -865,6 +865,28 @@
   .dog-zone[data-mood="hype"] .eyes-happy,.dog-zone[data-mood="win"] .eyes-happy,.dog-zone[data-mood="rest"] .eyes-happy {display:inline}
   .dog-zone[data-mood="sleep"] .eyes-open,.dog-zone[data-mood="sleep"] .dog-mouth {display:none}
   .dog-zone[data-mood="sleep"] .eyes-sleep,.dog-zone[data-mood="sleep"] .dog-z {display:inline}
+  .dog {cursor:pointer;touch-action:manipulation}
+  .dog-aura,.dog-cape,.dog-shades,.dog-crown {display:none}
+  .dog-zone[data-lv="2"] .dog-cape,.dog-zone[data-lv="3"] .dog-cape,.dog-zone[data-lv="4"] .dog-cape,.dog-zone[data-lv="3"] .dog-shades,.dog-zone[data-lv="4"] .dog-shades,.dog-zone[data-lv="4"] .dog-aura {display:inline}
+  .dog-zone[data-lv="4"]:not([data-xmas="yes"]) .dog-crown {display:inline}
+  .dog-zone:not([data-lv="1"]) .dog-name {background:#ff4e9b} .dog-zone[data-lv="4"] .dog-name {background:#ffda32;color:#241535}
+  .dog-aura {transform-origin:50% 50%} .dog-cape {transform-origin:50% 0}
+  .dog-up {position:fixed;z-index:8986;pointer-events:none;width:0;height:0}
+  .dog-up i {position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:10px solid #ffda32;box-sizing:border-box;animation:du-ring .7s ease-out both}
+  .dog-up i + i {border-color:#7ceee5;animation-delay:.14s}
+  .dog-up b {position:absolute;left:-46px;top:-72px;white-space:nowrap;color:#ffda32;font:italic 1000 30px/1 system-ui,sans-serif;paint-order:stroke fill;-webkit-text-stroke:7px #241535;text-shadow:3px 4px 0 #ff4e9b;animation:du-text 1.25s cubic-bezier(.2,1.6,.4,1) both}
+  .dog-heart {position:fixed;z-index:8987;pointer-events:none;font:normal 20px/1 system-ui,sans-serif;animation:dog-heart .9s var(--dl) ease-out both}
+  @keyframes du-ring {0% {scale:.2;opacity:1} 100% {scale:1.7;opacity:0;border-width:1px}}
+  @keyframes du-text {0% {scale:0;rotate:-14deg} 18% {scale:1;rotate:-4deg} 80% {scale:1;rotate:-4deg;opacity:1;translate:0 0} 100% {scale:1;rotate:-4deg;opacity:0;translate:0 -18px}}
+  @keyframes dog-heart {0% {scale:0;translate:0 0} 25% {scale:1.2;opacity:1} 100% {scale:.9;translate:var(--dx) -74px;opacity:0}}
+  @keyframes dog-pet {0%,100% {scale:1 1} 25% {scale:1.18 .8} 55% {scale:.9 1.18;translate:0 -9px} 78% {scale:1.06 .95}}
+  @keyframes aura-spin {0% {rotate:0deg;scale:1} 50% {rotate:12deg;scale:1.09} 100% {rotate:24deg;scale:1}}
+  @keyframes cape-wave {0% {transform:skewX(-6deg) scaleY(1)} 100% {transform:skewX(7deg) scaleY(1.07)}}
+  @media (prefers-reduced-motion:no-preference) {
+    .dog.pet {transform-origin:50% 100%;animation:dog-pet .5s ease-out}
+    .dog-aura {animation:aura-spin .5s linear infinite}
+    .dog-cape {animation:cape-wave .45s ease-in-out infinite alternate}
+  }
   .dog .santa-hat {display:none}
   .dog-zone[data-xmas="yes"] .santa-hat {display:inline}
   .xmas-snow {position:fixed;inset:0;z-index:8980;pointer-events:none;overflow:hidden}
@@ -1286,11 +1308,13 @@
       <div class="race-lane"><sc-for list="{{ raceMarks }}" as="m"><i class="race-mark" data-on="{{ m.on }}" style="left:{{ m.left }}%;"></i></sc-for><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
       <i class="race-flag"></i><strong>{{ racePercent }}%</strong>
     </div>
-    <div class="dog-zone" data-mood="{{ dogMood }}" data-xmas="{{ xmasMode }}">
-      <svg class="dog" viewBox="0 0 120 104" aria-hidden="true">
+    <div class="dog-zone" data-mood="{{ dogMood }}" data-xmas="{{ xmasMode }}" data-lv="{{ dogLv }}">
+      <svg class="dog" viewBox="0 0 120 104" aria-hidden="true" onClick="{{ petDog }}">
+        <g class="dog-aura"><polygon points="120.0,56.0 103.0,65.1 114.8,80.4 95.6,81.9 100.1,100.6 82.0,94.1 78.5,113.1 64.6,99.8 53.7,115.7 46.4,97.8 30.0,108.0 30.6,88.7 11.5,91.3 19.8,73.9 1.3,68.5 16.0,56.0 1.3,43.5 19.8,38.1 11.5,20.7 30.6,23.3 30.0,4.0 46.4,14.2 53.7,-3.7 64.6,12.2 78.5,-1.1 82.0,17.9 100.1,11.4 95.6,30.1 114.8,31.6 103.0,46.9" fill="#ff4e9b" stroke="#241535" stroke-width="2.5" stroke-linejoin="round"></polygon><polygon points="111.0,56.0 97.2,63.9 106.6,76.7 90.7,78.3 94.1,93.9 79.0,88.9 75.8,104.5 64.0,93.8 54.7,106.7 48.3,92.1 34.5,100.2 34.6,84.2 18.7,86.0 25.3,71.5 10.1,66.6 22.0,56.0 10.1,45.4 25.3,40.5 18.7,26.0 34.6,27.8 34.5,11.8 48.3,19.9 54.7,5.3 64.0,18.2 75.8,7.5 79.0,23.1 94.1,18.1 90.7,33.7 106.6,35.3 97.2,48.1" fill="#ffda32"></polygon></g>
         <ellipse class="dog-shadow" cx="60" cy="100" rx="28" ry="4" fill="#24153533"></ellipse>
           <g class="dog-jump">
           <g class="dog-tail"><path d="M78 80 C92 80 100 70 98 58 C106 62 108 76 98 86 C92 90 84 88 78 86Z" fill="#fff" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path></g>
+          <g class="dog-cape"><path d="M46 72 L74 72 L99 94 L88 95 L84 101 L60 95 L36 101 L32 95 L21 94Z" fill="#ff4e9b" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path></g>
           <path d="M40 98 C38 82 46 70 60 70 C74 70 82 82 80 98Z" fill="#fff" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path>
           <g class="dog-head">
           <g class="dog-ear-l"><path d="M46 34.6 L24.6 16 C20.3 13.1 16 16 17.4 21.7 L23.1 43.1 C24.6 47.4 30.3 47.4 34.6 44.6Z" fill="#b8652e" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M41.7 36 L26 21.7 L28.8 40.3Z" fill="#e8a56c"></path></g>
@@ -1304,6 +1328,8 @@
           <g class="eyes-sleep" fill="none" stroke="#241535" stroke-width="3" stroke-linecap="round"><path d="M43 46 q4 3.5 8 0"></path><path d="M69 46 q4 3.5 8 0"></path></g>
           <ellipse cx="60" cy="57" rx="4" ry="3" fill="#241535"></ellipse>
           <path class="dog-mouth" d="M56 61.5 q4 5 8 0z" fill="#ff6fa8" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path>
+          <g class="dog-shades"><path d="M36 41 H84" stroke="#241535" stroke-width="3.5" stroke-linecap="round"></path><path d="M38 41 H57 V46 Q57 53 48 53 Q38 53 38 45Z M63 41 H82 V45 Q82 53 72 53 Q63 53 63 46Z" fill="#241535" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path><path d="M42 49 L48 43 M67 49 L73 43" stroke="#7ceee5" stroke-width="2.6" stroke-linecap="round"></path></g>
+          <g class="dog-crown"><path d="M43 31 L40 12 L51 20 L60 7 L69 20 L80 12 L77 31Z" fill="#ffda32" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><circle cx="60" cy="24" r="3" fill="#ff4e9b" stroke="#241535" stroke-width="1.8"></circle></g>
           <g class="santa-hat"><path d="M38 34 C40 20 52 12 64 13 C76 14 86 18 94 12 C92 22 86 28 82 34Z" fill="#ff3b5c" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M44 30 C52 22 62 20 70 22" stroke="#ff8fa3" stroke-width="2.5" fill="none" stroke-linecap="round"></path><rect x="35" y="30" width="50" height="9" rx="4.5" fill="#fffdf9" stroke="#241535" stroke-width="3"></rect><circle cx="95" cy="12" r="6" fill="#fffdf9" stroke="#241535" stroke-width="3"></circle></g>
           </g>
           <g class="dog-arm-l"><circle class="pom" cx="34" cy="80" r="9" fill="#ffda32" stroke="#241535" stroke-width="2.5"></circle><circle cx="40" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
@@ -1311,7 +1337,7 @@
           </g>
         <text class="dog-z" x="100" y="60">z</text><text class="dog-z dog-z2" x="108" y="50">Z</text>
       </svg>
-      <div class="dog-bubble"><small class="dog-name">ちくわ</small>{{ dogLine }}</div>
+      <div class="dog-bubble"><small class="dog-name">ちくわ{{ dogLvLabel }}</small>{{ dogLine }}</div>
     </div>
 
     <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
@@ -1437,6 +1463,7 @@ class Component extends DCLogic {
     if (kind === 'siren') { for (let i = 0; i < 4; i++) { this.tone(660, i * 0.6, 0.3, 'sawtooth', 0.06, 880); this.tone(880, i * 0.6 + 0.3, 0.3, 'sawtooth', 0.06, 660); } this.tone(70, 0, 1.2, 'sine', 0.4, 50); }
     if (kind === 'stat') { this.noise(0, 0.12, 0.08); [880, 1175].forEach((f, i) => this.tone(f, 0.1 + i * 0.07, 0.1, 'triangle', 0.08)); }
     if (kind === 'rankup') [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.05, 0.2, 'square', 0.05));
+    if (kind === 'dogup') { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => this.tone(f, i * 0.05, 0.14, 'square', 0.045)); this.tone(220, 0, 0.4, 'sawtooth', 0.05, 880); }
     if (kind === 'crack') { this.noise(0, 0.09, 0.22); this.tone(2600 - n * 400, 0, 0.06, 'square', 0.04, 900); }
     if (kind === 'shatter') { this.noise(0, 0.4, 0.3); [2093, 2637, 3136, 2349, 3520, 2794].forEach((f, i) => this.tone(f, 0.04 + i * 0.055, 0.18, 'triangle', 0.05)); }
     if (kind === 'tick') this.tone(1250, 0, 0.04, 'square', 0.035);
@@ -1555,7 +1582,33 @@ class Component extends DCLogic {
   }
 
   // 犬のセリフ。運動中は4秒ごとに変わる
+  // コンボが続くほど、ちくわがパワーアップ（2連続:マント 3連続:サングラス 5連続:王冠とオーラ）
+  dogLevel() { const k = this.streak || 0; return k >= 5 ? 4 : k >= 3 ? 3 : k >= 2 ? 2 : 1; }
+  dogUpFx(lv) {
+    const dog = document.querySelector('.dog'); if (!dog) return;
+    this.sfx('dogup'); this.buzz([30, 30, 80]);
+    if (this.reducedMotion()) return;
+    const r = dog.getBoundingClientRect(), el = document.createElement('div');
+    el.className = 'dog-up'; el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;';
+    el.innerHTML = '<i></i><i></i><b>POWER UP!</b>';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+    this.petAnim(dog);
+  }
+  petAnim(dog) { dog.classList.remove('pet'); void dog.getBoundingClientRect(); dog.classList.add('pet'); clearTimeout(this.petTimer); this.petTimer = setTimeout(() => dog.classList.remove('pet'), 520); }
+  petDog() {
+    this.sfx('bark'); this.buzz(25);
+    const dog = document.querySelector('.dog'); if (!dog || this.reducedMotion() || document.querySelectorAll('.dog-heart').length > 20) return;
+    this.petAnim(dog);
+    const r = dog.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement('i'); h.className = 'dog-heart'; h.setAttribute('aria-hidden', 'true'); h.textContent = ['💗', '💛', '🦴', '💗', '✨'][i];
+      h.style.cssText = 'left:' + (r.left + r.width * (.2 + i * .15)) + 'px;top:' + (r.top + r.height * .3) + 'px;--dx:' + ((i - 2) * 16 + Math.random() * 10 | 0) + 'px;--dl:' + (i * 50) + 'ms;';
+      document.body.appendChild(h); setTimeout(() => h.remove(), 1200);
+    }
+  }
   dogLine(s, cur) {
+    if (this.dogNews && cur.type === 'rest' && cur.duration - s.secondsLeft < 5) return this.dogNews;
     const mood = this.dogMood(s, cur), dur = cur.duration || 1, step = Math.floor((dur - s.secondsLeft) / 4);
     const pick = arr => arr[(s.idx + step) % arr.length];
     if (mood === 'win') return 'やったワン！！最高のご主人だワン！';
@@ -2041,7 +2094,7 @@ class Component extends DCLogic {
     const n = Math.min(this.clearedN || 0, works), rank = this.rankOf(seq);
     const score = this.score || 0;
     const reduce = this.reducedMotion();
-    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
+    document.querySelectorAll('.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.dog-up,.dog-heart,.digit-ghost,.name-scramble,.rankup-call,.stat-bar').forEach(el => el.remove()); document.querySelectorAll('.decoding').forEach(el => el.classList.remove('decoding'));
     const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
     const el = mk('result-call', ''); el.setAttribute('aria-hidden', 'true'); el.dataset.rank = rank;
     const box = mk('rs-box', '');
@@ -2081,6 +2134,9 @@ class Component extends DCLogic {
   enter(seq, idx, cleared) {
     const cur = seq[idx]; if (!cur) return;
     this.shatterFx(cur.type === 'work');
+    const lv = this.dogLevel(); this.dogNews = '';
+    if (cleared && lv > (this.shownDog || 1)) { this.dogNews = { 2: 'マント装着！ヒーローだワン！', 3: 'サングラスだワン。キリッ', 4: '王冠ゲット！無敵だワン！！' }[lv]; clearTimeout(this.dogTimer); if (cur.type !== 'done') this.dogTimer = setTimeout(() => { if (this.state.screen === 'running') this.dogUpFx(lv); }, 900); }
+    this.shownDog = lv;
     if (cleared) { setTimeout(() => this.sfx('bark'), 450); this.impactFx(); this.confettiFx(true); if (cur.type !== 'done') { this.judgeFx(this.streak || 1); if (this.streak === 3) this.feverFx(); } }
     if (cur.type === 'done') { const rc = document.querySelector('.round-call'); if (rc) rc.remove(); this.confettiFx(false); setTimeout(() => this.confettiFx(false), 900); setTimeout(() => this.confettiFx(false), 1900); }
     if (cur.type === 'work' || cur.type === 'rest') setTimeout(() => { if (this.state.idx === idx) this.scrambleFx(); }, 30);
@@ -2142,10 +2198,10 @@ class Component extends DCLogic {
   }
 
   start() {
-    this.shownRank = 'C'; clearTimeout(this.ruTimer); clearTimeout(this.statTimer); this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
+    this.shownDog = 1; this.dogNews = ''; clearTimeout(this.dogTimer); this.shownRank = 'C'; clearTimeout(this.ruTimer); clearTimeout(this.statTimer); this.clearedN = 0; this.streak = 0; this.bestStreak = 0; this.score = 0;
     this.achGot = {}; this.achNext = 0; (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer); clearTimeout(this.giftTimer);
-    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.result-call,.judge-pop,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.dog-up,.dog-heart,.digit-ghost').forEach(el => el.remove());
     this.juice();
     this.audio(); // iOS はタップ操作の中でないと音を出せないので、ここで解禁する
     this.requestWake();
@@ -2220,7 +2276,7 @@ class Component extends DCLogic {
     clearInterval(this.t); this.t = null; this.releaseWake();
     (this.achTimers || []).forEach(clearTimeout); this.achTimers = []; this.achNext = 0; clearTimeout(this.recTimer); clearTimeout(this.warnDelay); clearTimeout(this.warnTimer);
     clearTimeout(this.rsTimer);
-    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.digit-ghost').forEach(el => el.remove());
+    document.querySelectorAll('.round-call,.confetti-layer,.result-call,.judge-pop,.fever-call,.hit-pop,.impact-frame,.count-slam,.vs-splash,.charge-spark,.ach-toast,.record-call,.tap-burst,.warn-call,.shockwave,.giongo,.glass,.dog-up,.dog-heart,.digit-ghost').forEach(el => el.remove());
     clearTimeout(this.giftTimer); this.setState({ screen: 'setup', paused: false, gift: null });
   }
 
@@ -2321,6 +2377,7 @@ class Component extends DCLogic {
       scoreUnit: isDone ? '種目' : s.secondsLeft < 60 ? '秒' : '',
       displayTime: isDone ? String(works) : fmt(s.secondsLeft),
       currentName: cur.type === 'rest' ? 'ひと休み' : cur.name, nextLabel,
+      dogLv: String(this.dogLevel()), dogLvLabel: this.dogLevel() > 1 ? ' Lv.' + this.dogLevel() : '', petDog: () => this.petDog(),
       dogMood: this.dogMood(s, cur), dogLine: this.dogLine(s, cur),
       hasNext: !isDone && !!nextName, nextName, nextGoal, nextIcon: nextGoal ? '🏁' : this.iconOf(nextName),
       nextTag: nextGoal ? 'LAST' : (cur.type === 'work' ? 'NEXT' : 'NEXT FIGHT'),
