@@ -607,6 +607,34 @@
   .fv-band small {display:block;margin-top:4px;color:#fff;font:italic 1000 clamp(16px,6vw,26px)/1 system-ui,sans-serif;letter-spacing:.14em}
   @keyframes fv-flash {0% {opacity:.92} 100% {opacity:0}}
   /* 運動中、1秒ごとにリングのまわりで弾けるヒット加点(JS で body 直下に生成) */
+  .vhs,.crt-on {position:fixed;inset:0;z-index:8970;pointer-events:none;overflow:hidden}
+  .vhs i {position:absolute;left:0;right:0}
+  .vhs-lines {inset:0;background:repeating-linear-gradient(#24153538 0 2px,transparent 2px 5px);box-shadow:inset 0 0 90px #241535b0}
+  .vhs-band {top:18%;height:64px;-webkit-backdrop-filter:hue-rotate(-125deg) saturate(1.9) contrast(1.2);backdrop-filter:hue-rotate(-125deg) saturate(1.9) contrast(1.2);border-block:3px solid #fffdf9a0;background:repeating-linear-gradient(90deg,#fffdf900 0 22px,#fffdf970 22px 40px,#7ceee560 40px 46px,#fffdf900 46px 71px) 0 0/143px 5px repeat-x}
+  .vhs-band.b2 {top:66%;height:20px;-webkit-backdrop-filter:invert(.75);backdrop-filter:invert(.75)}
+  .vhs-noise {bottom:0;height:34px;background:repeating-linear-gradient(90deg,#fffdf9d0 0 9px,transparent 9px 17px,#ff4e9bc0 17px 21px,transparent 21px 38px,#7ceee5c0 38px 51px,transparent 51px 59px) 0 0/177px 4px,repeating-linear-gradient(#241535a0 0 3px,transparent 3px 8px)}
+  .vhs-osd {position:absolute;left:14px;right:14px;top:var(--y,190px);display:flex;justify-content:space-between;white-space:pre;color:#fffdf9;font:900 17px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.06em;paint-order:stroke fill;-webkit-text-stroke:5px #241535;text-shadow:2px 0 0 #ff4e9b,-2px 0 0 #7ceee5}
+  .vhs-osd small {font:900 13px/1.15 ui-monospace,Menlo,monospace;text-align:right}
+  .crt-on {z-index:9004;display:grid;place-items:center}
+  .crt-on i {position:absolute;inset:0;background:#fffdf9;animation:crt-open .34s ease-out both}
+  .crt-on i:nth-child(2) {background:#ff4e9b;mix-blend-mode:screen;animation:crt-slide .42s .06s ease-out both;--dx:-60px}
+  .crt-on i:nth-child(3) {background:#7ceee5;mix-blend-mode:multiply;animation:crt-slide .42s .06s ease-out both;--dx:60px}
+  .crt-on b {position:relative;color:#ffda32;font:italic 1000 58px/1 system-ui,sans-serif;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:12px #241535;animation:crt-play .85s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes crt-open {0% {clip-path:inset(49.6% 40%);opacity:1} 35% {clip-path:inset(49.2% 0);opacity:1} 70% {clip-path:inset(0);opacity:.7} 100% {clip-path:inset(0);opacity:0}}
+  @keyframes crt-slide {0% {clip-path:inset(30% 0 58%);translate:var(--dx) 0;opacity:.9} 40% {clip-path:inset(62% 0 14%);translate:calc(var(--dx) * -.6) 0;opacity:.8} 100% {clip-path:inset(10% 0 86%);translate:0 0;opacity:0}}
+  @keyframes crt-play {0%,12% {scale:2.2;opacity:0;filter:drop-shadow(22px 0 #ff4e9b) drop-shadow(-22px 0 #7ceee5)} 40%,68% {scale:1;opacity:1;translate:0 0;filter:drop-shadow(4px 0 #ff4e9b) drop-shadow(-4px 0 #7ceee5)} 100% {scale:1;opacity:0;translate:70vw 0;filter:none}}
+  @keyframes vhs-roll {0% {top:-12%} 100% {top:104%}}
+  @keyframes vhs-jit {0%,100% {transform:translate(0,0)} 25% {transform:translate(-5px,1px)} 50% {transform:translate(6px,-1px)} 75% {transform:translate(-2px,2px)}}
+  @keyframes vhs-hiss {0% {background-position:0 0,0 0} 100% {background-position:-177px 12px,0 8px}}
+  @media (prefers-reduced-motion:no-preference) {
+    .vhs-band {animation:vhs-roll 4.2s linear infinite,vhs-hiss .5s steps(5) infinite}
+    .vhs-band.b2 {animation:vhs-roll 2.7s -1.2s linear infinite}
+    .vhs-noise {animation:vhs-hiss .4s steps(6) infinite,vhs-jit .2s steps(4) infinite}
+    .vhs-osd {animation:vhs-jit .5s steps(3) infinite}
+    .scoreboard[data-paused="yes"] .pause-band b {animation:vhs-split 1.6s steps(1) infinite}
+    @keyframes vhs-split {0%,100% {filter:drop-shadow(3px 0 #ff4e9b) drop-shadow(-3px 0 #7ceee5);transform:none} 8% {filter:drop-shadow(14px 0 #ff4e9b) drop-shadow(-14px 0 #7ceee5);transform:skewX(-18deg)} 14% {filter:drop-shadow(3px 0 #ff4e9b) drop-shadow(-3px 0 #7ceee5);transform:translateX(7px)} 20% {filter:drop-shadow(3px 0 #ff4e9b) drop-shadow(-3px 0 #7ceee5);transform:none}}
+  }
+  @media (prefers-reduced-motion:reduce) { .vhs-band,.vhs-noise,.crt-on {display:none} }
   .deal-deck {position:fixed;left:0;right:0;z-index:8988;pointer-events:none;display:flex;flex-direction:column;gap:8px;padding:10px 8px 12px;background:radial-gradient(#ffffff1c 1.4px,transparent 1.8px) 0 0/9px 9px,#241535;
     border-block:5px solid #ffda32;box-shadow:0 6px 0 #ff4e9b,0 -6px 0 #7ceee5;animation:dd-life var(--hold) linear both}
   .dd-head {display:flex;align-items:baseline;gap:10px;justify-content:center;white-space:nowrap}
@@ -1405,7 +1433,33 @@ class Component extends DCLogic {
       '%;--spin:' + (i * 47) + 'deg;--delay:' + ((i % 7) * 55) + 'ms;--chip:' + colors[i % colors.length] };
   });
 
-  componentWillUnmount() { clearInterval(this.t); this.releaseWake(); if (this.onJuice) document.removeEventListener('pointerdown', this.onJuice, true); }
+  componentDidUpdate() {
+    const s = this.state, on = s.screen === 'running' && s.paused && (s.seq[s.idx] || {}).type !== 'done';
+    if (on !== !!this.vhsOn) { this.vhsOn = on; this.vhsFx(on, s.screen === 'running' && !s.paused); }
+  }
+
+  // 一時停止はビデオテープの静止画。再開するとブラウン管が点くように閃光が走る
+  vhsFx(on, play) {
+    clearInterval(this.vhsTimer); document.querySelectorAll('.vhs,.crt-on').forEach(e => e.remove());
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    if (on) {
+      const el = mk('div', 'vhs'), t0 = Date.now(), osd = mk('div', 'vhs-osd'), tc = mk('span', '', 'STOP\n00:00'), d = new Date();
+      el.setAttribute('aria-hidden', 'true');
+      osd.append(tc, mk('small', '', ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()] + '. ' + String(d.getDate()).padStart(2, '0') + '\n' + d.getFullYear()));
+      el.append(mk('i', 'vhs-lines'), mk('i', 'vhs-band'), mk('i', 'vhs-band b2'), mk('i', 'vhs-noise'), osd);
+      const ring = document.querySelector('.score-ring'); if (ring) osd.style.setProperty('--y', ring.getBoundingClientRect().top + 6 + 'px');
+      document.body.appendChild(el); this.sfx('tapestop'); this.buzz(40);
+      this.vhsTimer = setInterval(() => { const n = Math.floor((Date.now() - t0) / 1000); tc.textContent = 'STOP\n' + String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); }, 500);
+    } else if (play) {
+      this.sfx('tapeplay'); this.buzz([20, 30, 60]);
+      if (this.reducedMotion()) return;
+      const el = mk('div', 'crt-on'); el.setAttribute('aria-hidden', 'true'); el.append(mk('i'), mk('i'), mk('i'), mk('b', '', '▶ PLAY!'));
+      document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+      const sb = document.querySelector('.scoreboard'); if (sb && sb.animate) sb.animate([{ filter: 'saturate(3) contrast(1.6) hue-rotate(60deg)', transform: 'scaleY(.94) skewX(3deg)' }, { filter: 'saturate(2) contrast(1.2) hue-rotate(-30deg)', transform: 'scaleY(1.02) skewX(-2deg)', offset: .4 }, { filter: 'none', transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    }
+  }
+
+  componentWillUnmount() { clearInterval(this.vhsTimer); document.querySelectorAll('.vhs,.crt-on').forEach(e => e.remove()); clearInterval(this.t); this.releaseWake(); if (this.onJuice) document.removeEventListener('pointerdown', this.onJuice, true); }
 
   // ===== 画面スリープ防止(Screen Wake Lock API。未対応ブラウザでは何もしない) =====
   async requestWake() {
@@ -1484,6 +1538,8 @@ class Component extends DCLogic {
     if (kind === 'siren') { for (let i = 0; i < 4; i++) { this.tone(660, i * 0.6, 0.3, 'sawtooth', 0.06, 880); this.tone(880, i * 0.6 + 0.3, 0.3, 'sawtooth', 0.06, 660); } this.tone(70, 0, 1.2, 'sine', 0.4, 50); }
     if (kind === 'stat') { this.noise(0, 0.12, 0.08); [880, 1175].forEach((f, i) => this.tone(f, 0.1 + i * 0.07, 0.1, 'triangle', 0.08)); }
     if (kind === 'rankup') [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.05, 0.2, 'square', 0.05));
+    if (kind === 'tapestop') { this.tone(520, 0, 0.55, 'sawtooth', 0.06, 38); this.noise(0, 0.25, 0.1); }
+    if (kind === 'tapeplay') { this.tone(60, 0, 0.3, 'sawtooth', 0.06, 700); [880, 1319].forEach((f, i) => this.tone(f, 0.24 + i * 0.07, 0.12, 'square', 0.05)); }
     if (kind === 'deal') { for (let i = 0; i < n; i++) this.noise(i * 0.045, 0.035, 0.12); }
     if (kind === 'flip') { this.noise(0, 0.03, 0.1); this.tone(520 * Math.pow(1.0595, n), 0, 0.09, 'square', 0.045); }
     if (kind === 'flipend') { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, i * 0.045, 0.2, 'square', 0.045)); this.noise(0, 0.2, 0.15); }
