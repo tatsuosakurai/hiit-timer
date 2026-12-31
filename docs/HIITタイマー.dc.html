@@ -936,6 +936,36 @@
     .dog-aura {animation:aura-spin .5s linear infinite}
     .dog-cape {animation:cape-wave .45s ease-in-out infinite alternate}
   }
+  .dog-mikan {display:none} .dog-zone[data-ny="yes"]:not([data-lv="4"]) .dog-mikan {display:inline}
+  .ny-intro {position:fixed;inset:0;z-index:9500;pointer-events:none;overflow:hidden;background:linear-gradient(#4b2f78,#ff4e9b 38%,#ffb53c 62%,#ffda32);font-family:system-ui,sans-serif}
+  .ny-intro.bye {opacity:0;scale:1.15;transition:.33s ease-in}
+  .ny-intro > div {position:absolute}
+  .ny-rays {left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#fffdf955 0 7deg,transparent 7deg 15deg)}
+  .ny-sun {left:50%;top:50%;width:230px;height:230px;margin:-115px;border-radius:50%;background:#ff3b5c;border:7px solid #241535;box-shadow:0 0 0 9px #ffda32,0 0 0 15px #241535}
+  .ny-land {left:0;right:0;bottom:0;height:36%}
+  .ny-year {left:0;right:0;top:4.5%;text-align:center;color:#fffdf9;font:italic 1000 42px/1 system-ui,sans-serif;letter-spacing:.14em;paint-order:stroke fill;-webkit-text-stroke:9px #241535;text-shadow:3px 4px 0 #7ceee5}
+  .ny-title {left:0;right:0;top:11.5%;display:flex;justify-content:center;gap:2px}
+  .ny-title b {color:#ffda32;font:1000 min(21vw,92px)/1 system-ui,sans-serif;paint-order:stroke fill;-webkit-text-stroke:14px #241535;text-shadow:5px 7px 0 #ff4e9b}
+  .ny-box {left:50%;top:50%;width:112px;height:150px;margin:-75px 0 0 -56px;background:linear-gradient(90deg,#c2185b 0 26%,#ff3b5c 26% 74%,#ae164f 74%);border:6px solid #241535;border-radius:10px;display:grid;place-items:center}
+  .ny-box i {position:absolute;left:0;right:0;top:-6px;height:24px;background:#ffda32;border:6px solid #241535;border-radius:8px;margin:0 -10px}
+  .ny-box u {writing-mode:vertical-rl;text-decoration:none;margin-top:14px;padding:6px 3px;background:#fffdf9;border:4px solid #241535;color:#241535;font:1000 21px/1 system-ui,sans-serif}
+  .ny-slip {left:50%;top:50%;width:214px;margin:-125px 0 0 -107px;padding:20px 10px 22px;display:grid;justify-items:center;gap:11px;background:#fffdf9;border:6px solid #241535;box-shadow:inset 0 0 0 5px #ff3b5c,8px 9px 0 #ff4e9b;color:#241535;text-align:center}
+  .ny-slip small {font:900 14px/1 system-ui,sans-serif;letter-spacing:.2em} .ny-slip strong {color:#ff3b5c;font:1000 var(--fs)/1.05 system-ui,sans-serif;white-space:nowrap}
+  .ny-slip em {font:italic 1000 16px/1 system-ui,sans-serif;white-space:nowrap;background:#ffda32;padding:5px 8px;border-radius:4px} .ny-slip span {font:900 13px/1.3 system-ui,sans-serif}
+  .ny-sheep {left:0;right:0;bottom:7%;height:50px;display:flex;justify-content:space-evenly} .ny-sheep i {font:normal 42px/1 system-ui,sans-serif}
+  @keyframes ny-rise {0% {translate:0 62vh} 100% {translate:0 0}}
+  @keyframes ny-spin {to {rotate:360deg}}
+  @keyframes ny-slam {0% {scale:4;opacity:0;rotate:-16deg} 70% {scale:.92;opacity:1} 100% {scale:1;rotate:0deg}}
+  @keyframes ny-shake {0% {scale:0} 14% {scale:1.15;rotate:0deg} 26%,46%,66% {scale:1;rotate:-19deg;translate:-9px -8px} 36%,56%,76% {rotate:19deg;translate:9px 8px} 86% {scale:1.3 .7;rotate:0deg;translate:0 12px} 100% {scale:0;translate:0 -30px}}
+  @keyframes ny-slip {0% {scale:.05 .3;translate:0 90px;rotate:-40deg;opacity:0} 55% {scale:1.13;rotate:7deg;opacity:1} 100% {scale:1;translate:0 0;rotate:-3deg;opacity:1}}
+  @keyframes ny-hop {0%,100% {translate:0 0} 45% {translate:0 -26px;rotate:8deg}}
+  .ny-box {visibility:hidden} .ny-slip {rotate:-3deg}
+  @media (prefers-reduced-motion:no-preference) {
+    .ny-rays {animation:ny-spin 26s linear infinite} .ny-sun {animation:ny-rise 1.1s cubic-bezier(.2,.8,.3,1.1) both}
+    .ny-year {animation:ny-slam .4s .5s ease-out both} .ny-title b {animation:ny-slam .34s calc(.7s + var(--i) * .13s) ease-out both}
+    .ny-box {visibility:visible;animation:ny-shake 1.5s 1.4s linear both} .ny-slip {animation:ny-slip .5s 2.85s cubic-bezier(.2,1.2,.4,1) both}
+    .ny-sheep i {animation:ny-hop .62s calc(var(--i) * .12s) ease-in-out infinite}
+  }
   .dog .santa-hat {display:none}
   .dog-zone[data-xmas="yes"] .santa-hat {display:inline}
   .xmas-snow {position:fixed;inset:0;z-index:8980;pointer-events:none;overflow:hidden}
@@ -1357,7 +1387,7 @@
       <div class="race-lane"><sc-for list="{{ raceMarks }}" as="m"><i class="race-mark" data-on="{{ m.on }}" style="left:{{ m.left }}%;"></i></sc-for><i class="pixel-runner" style="left:{{ racePercent }}%;"></i></div>
       <i class="race-flag"></i><strong>{{ racePercent }}%</strong>
     </div>
-    <div class="dog-zone" data-mood="{{ dogMood }}" data-xmas="{{ xmasMode }}" data-lv="{{ dogLv }}">
+    <div class="dog-zone" data-mood="{{ dogMood }}" data-xmas="{{ xmasMode }}" data-lv="{{ dogLv }}" data-ny="{{ nyMode }}">
       <svg class="dog" viewBox="0 0 120 104" aria-hidden="true" onClick="{{ petDog }}">
         <g class="dog-aura"><polygon points="120.0,56.0 103.0,65.1 114.8,80.4 95.6,81.9 100.1,100.6 82.0,94.1 78.5,113.1 64.6,99.8 53.7,115.7 46.4,97.8 30.0,108.0 30.6,88.7 11.5,91.3 19.8,73.9 1.3,68.5 16.0,56.0 1.3,43.5 19.8,38.1 11.5,20.7 30.6,23.3 30.0,4.0 46.4,14.2 53.7,-3.7 64.6,12.2 78.5,-1.1 82.0,17.9 100.1,11.4 95.6,30.1 114.8,31.6 103.0,46.9" fill="#ff4e9b" stroke="#241535" stroke-width="2.5" stroke-linejoin="round"></polygon><polygon points="111.0,56.0 97.2,63.9 106.6,76.7 90.7,78.3 94.1,93.9 79.0,88.9 75.8,104.5 64.0,93.8 54.7,106.7 48.3,92.1 34.5,100.2 34.6,84.2 18.7,86.0 25.3,71.5 10.1,66.6 22.0,56.0 10.1,45.4 25.3,40.5 18.7,26.0 34.6,27.8 34.5,11.8 48.3,19.9 54.7,5.3 64.0,18.2 75.8,7.5 79.0,23.1 94.1,18.1 90.7,33.7 106.6,35.3 97.2,48.1" fill="#ffda32"></polygon></g>
         <ellipse class="dog-shadow" cx="60" cy="100" rx="28" ry="4" fill="#24153533"></ellipse>
@@ -1379,6 +1409,7 @@
           <path class="dog-mouth" d="M56 61.5 q4 5 8 0z" fill="#ff6fa8" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path>
           <g class="dog-shades"><path d="M36 41 H84" stroke="#241535" stroke-width="3.5" stroke-linecap="round"></path><path d="M38 41 H57 V46 Q57 53 48 53 Q38 53 38 45Z M63 41 H82 V45 Q82 53 72 53 Q63 53 63 46Z" fill="#241535" stroke="#241535" stroke-width="2" stroke-linejoin="round"></path><path d="M42 49 L48 43 M67 49 L73 43" stroke="#7ceee5" stroke-width="2.6" stroke-linecap="round"></path></g>
           <g class="dog-crown"><path d="M43 31 L40 12 L51 20 L60 7 L69 20 L80 12 L77 31Z" fill="#ffda32" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><circle cx="60" cy="24" r="3" fill="#ff4e9b" stroke="#241535" stroke-width="1.8"></circle></g>
+          <g class="dog-mikan"><circle cx="60" cy="21" r="12.5" fill="#ff9d2e" stroke="#241535" stroke-width="3"></circle><path d="M53 17 Q56 13 60 13" stroke="#ffd08a" stroke-width="2.6" fill="none" stroke-linecap="round"></path><path d="M60 10 Q64 0 76 3 Q73 12 60 10Z" fill="#6fcf5b" stroke="#241535" stroke-width="2.6" stroke-linejoin="round"></path></g>
           <g class="santa-hat"><path d="M38 34 C40 20 52 12 64 13 C76 14 86 18 94 12 C92 22 86 28 82 34Z" fill="#ff3b5c" stroke="#241535" stroke-width="3" stroke-linejoin="round"></path><path d="M44 30 C52 22 62 20 70 22" stroke="#ff8fa3" stroke-width="2.5" fill="none" stroke-linecap="round"></path><rect x="35" y="30" width="50" height="9" rx="4.5" fill="#fffdf9" stroke="#241535" stroke-width="3"></rect><circle cx="95" cy="12" r="6" fill="#fffdf9" stroke="#241535" stroke-width="3"></circle></g>
           </g>
           <g class="dog-arm-l"><circle class="pom" cx="34" cy="80" r="9" fill="#ffda32" stroke="#241535" stroke-width="2.5"></circle><circle cx="40" cy="84" r="5.5" fill="#fff" stroke="#241535" stroke-width="2.5"></circle></g>
@@ -1459,7 +1490,7 @@ class Component extends DCLogic {
     }
   }
 
-  componentWillUnmount() { clearInterval(this.vhsTimer); document.querySelectorAll('.vhs,.crt-on').forEach(e => e.remove()); clearInterval(this.t); this.releaseWake(); if (this.onJuice) document.removeEventListener('pointerdown', this.onJuice, true); }
+  componentWillUnmount() { if (this.nyClose) this.nyClose(); clearInterval(this.vhsTimer); document.querySelectorAll('.vhs,.crt-on').forEach(e => e.remove()); clearInterval(this.t); this.releaseWake(); if (this.onJuice) document.removeEventListener('pointerdown', this.onJuice, true); }
 
   // ===== 画面スリープ防止(Screen Wake Lock API。未対応ブラウザでは何もしない) =====
   async requestWake() {
@@ -1698,6 +1729,7 @@ class Component extends DCLogic {
     if (mood === 'sleep') return 'zzz… まってるワン';
     if (mood === 'hype') return 'ラスト' + s.secondsLeft + '秒！ワオーン！！';
     if (this.isXmas() && (mood === 'cheer' || mood === 'rest') && (s.idx + step) % 4 === 1) return mood === 'cheer' ? 'メリークリスマス！がんばれワン！' : 'ちくわへのプレゼントは… ご主人の汗だワン！';
+    if (this.isNewYear() && mood === 'cheer' && (s.idx + step) % 3 === 1) { const o = this.omikuji(); return o ? o.luck + 'パワー全開だワン！' : 'ことしもいっしょにがんばるワン！'; }
     if (mood === 'cheer') return pick(['がんばれワン！', 'ちくわも応援してるワン！', 'いいぞいいぞ〜！', 'ご主人かっこいいワン！', 'その調子だワン！', 'ワンワン！ファイト！', 'ぼくも見てるワン！', 'フォームきれいだワン！']);
     if (mood === 'alert') return pick(['つぎはボス戦だワン！！', '気合いいれるワン！', 'ラスト1種目！いけるワン！']);
     if (mood === 'rest') return pick(['ナイスファイトだワン！', 'ちくわもハッハッだワン',  'ハッハッ… 深呼吸ワン', 'お水のむワン？', 'つぎもいっしょにがんばるワン！']);
@@ -1805,6 +1837,33 @@ class Component extends DCLogic {
     for (const edge of [true, false]) fw.sparks.forEach(q => { if (q.flash) return; c.globalAlpha = q.a; c.beginPath(); c.moveTo(q.px, q.py); c.lineTo(q.x + .1, q.y); c.strokeStyle = edge ? '#241535' : q.col; c.lineWidth = q.lw + (edge ? 5 : 0); c.stroke(); });
     c.globalAlpha = 1;
     if (fw.rockets.length || fw.sparks.length) requestAnimationFrame(t => this.fwStep(fw, t)); else fw.cv.remove();
+  }
+
+  // 1/1〜1/3 だけ：その日はじめて開いたとき、初日の出とおみくじ。引いた運勢は運動中のちくわのセリフにも出る
+  isNewYear() { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 3; }
+  omikuji() { try { const o = JSON.parse(localStorage.getItem('hiit-omikuji') || 'null'); return o && o.day === this.dayKey(0) ? o : null; } catch (e) { return null; } }
+  newYearFx() {
+    if (this.nyOn || !this.isNewYear() || this.omikuji()) return;
+    this.nyOn = true;
+    const list = [['超大吉', '筋肉運 ★★★★★★', 'なにをやっても効く一年！'], ['大吉', '筋肉運 ★★★★★', '毎日がパーソナルベスト！'], ['大吉', '持久力運 ★★★★★', '息切れ知らずの一年に！'], ['中吉', '腹筋運 ★★★★', '夏には割れているでしょう'], ['中吉', '下半身運 ★★★★', 'スクワットが味方します'], ['吉', '継続運 ★★★★', '三日坊主とは無縁です'], ['末吉', '伸びしろ運 ★★★★★', 'ここから上がるだけ！']];
+    const f = list[Math.random() * list.length | 0];
+    try { localStorage.setItem('hiit-omikuji', JSON.stringify({ day: this.dayKey(0), luck: f[0] })); } catch (e) {}
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const el = mk('div', 'ny-intro'), yr = new Date().getFullYear(); el.setAttribute('aria-hidden', 'true');
+    const title = mk('div', 'ny-title'); [...'謹賀新年'].forEach((c, i) => { const b = mk('b', '', c); b.style.setProperty('--i', i); title.append(b); });
+    const slip = mk('div', 'ny-slip'); slip.style.setProperty('--fs', [0, 124, 90, 62][f[0].length] + 'px'); slip.append(mk('small', '', 'ことしの運勢'), mk('strong', '', f[0]), mk('em', '', f[1]), mk('span', '', f[2]));
+    const box = mk('div', 'ny-box'); box.append(mk('i'), mk('u', '', 'おみくじ'));
+    const land = mk('div', 'ny-land');
+    land.innerHTML = '<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><path d="M-20 300 L128 96 Q195 78 262 96 L410 300Z" fill="#4b2f78" stroke="#241535" stroke-width="6"></path><path d="M128 96 Q195 78 262 96 L286 130 L262 120 L244 146 L220 122 L196 152 L170 122 L148 146 L132 120 L104 130Z" fill="#fffdf9" stroke="#241535" stroke-width="5" stroke-linejoin="round"></path><path d="M-10 300 V246 Q20 228 50 246 T110 246 T170 246 T230 246 T290 246 T350 246 T410 246 V300Z" fill="#7ceee5" stroke="#241535" stroke-width="5"></path></svg>';
+    const sheep = mk('div', 'ny-sheep'); if (yr % 12 === 11) for (let i = 0; i < 4; i++) { const q = mk('i', '', '🐑'); q.style.setProperty('--i', i); sheep.append(q); }
+    el.append(mk('div', 'ny-rays'), mk('div', 'ny-sun'), land, sheep, mk('div', 'ny-year', String(yr)), title, box, slip);
+    document.body.appendChild(el);
+    // 覆っている間のタップは、見えないボタンを押さないよう演出を閉じるだけにする
+    const eat = e => { e.preventDefault(); e.stopPropagation(); if (e.type === 'click') close(); };
+    let done = false; const evs = ['pointerdown', 'click'];
+    const close = () => { if (done) return; done = true; evs.forEach(k => document.removeEventListener(k, eat, true)); clearTimeout(this.nyTimer); el.classList.add('bye'); setTimeout(() => el.remove(), 350); };
+    evs.forEach(k => document.addEventListener(k, eat, true));
+    this.nyClose = close; this.nyTimer = setTimeout(close, 6200);
   }
 
   isXmas() { const d = new Date(); return d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 25; }
@@ -2006,9 +2065,9 @@ class Component extends DCLogic {
   stickerList() {
     return [['bone', '🦴', 'ほね'], ['meat', '🍖', 'おにく'], ['ball', '🎾', 'テニスボール'], ['paw', '🐾', 'あしあと'], ['glove', '🥊', 'グローブ'], ['bolt', '⚡', 'いなずま'],
       ['fire', '🔥', 'ほのお'], ['medal', '🥇', '金メダル'], ['gem', '💎', 'ダイヤ'], ['rocket', '🚀', 'ロケット'], ['rainbow', '🌈', 'にじ'], ['crown', '👑', 'おうかん'],
-      ['xmas', '🎄', 'クリスマス2026', 1]];
+      ['xmas', '🎄', 'クリスマス2026', 1], ['ny27', '🎍', 'お正月2027', 1]];
   }
-  shownStickers(r) { const got = (r && r.stickers) || {}; return this.stickerList().filter(k => !k[3] || got[k[0]] || (this.isXmas() && new Date().getFullYear() === 2026)); }
+  shownStickers(r) { const got = (r && r.stickers) || {}; return this.stickerList().filter(k => !k[3] || got[k[0]] || (k[0] === 'xmas' && this.isXmas() && new Date().getFullYear() === 2026) || (k[0] === 'ny27' && this.isNewYear() && new Date().getFullYear() === 2027)); }
   drawSticker(r) {
     const got = r.stickers = Object.assign({}, r.stickers), all = this.shownStickers(r), rest = all.filter(k => !got[k[0]]);
     const k = rest.find(x => x[3]) || (rest.length ? rest : all)[Math.random() * (rest.length || all.length) | 0];
@@ -2482,7 +2541,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    this.trail(); this.snow();
+    this.trail(); this.snow(); this.newYearFx();
     const s = this.state;
     const colors = { work: 'var(--color-accent-3)', rest: 'var(--color-accent-2)', prep: 'var(--color-warning)', done: 'var(--color-success)' };
     const tints = { work: 'var(--color-work-tint)', rest: 'var(--color-rest-tint)', prep: 'var(--color-prep-tint)', done: 'var(--color-success-tint)' };
@@ -2575,7 +2634,7 @@ class Component extends DCLogic {
       urgent: (!s.paused && !isDone && s.secondsLeft > 0 && s.secondsLeft <= 3) ? 'yes' : '',
       hypeLabel: this.hype(s, cur), showHype: cur.type === 'work', combo: worksDoneSoFar, showCombo: !isDone && worksDoneSoFar >= 2,
       again: () => this.start(), rank: this.rankOf(s.seq),
-      scoreLabel: String(this.score || 0).padStart(6, '0'), xmasMode: this.isXmas() ? 'yes' : '',
+      scoreLabel: String(this.score || 0).padStart(6, '0'), xmasMode: this.isXmas() ? 'yes' : '', nyMode: this.isNewYear() ? 'yes' : '',
       giftClosed: isDone && !!s.gift && s.gift.hits < 3, giftOpen: isDone && !!s.gift && s.gift.hits >= 3, giftHit: s.gift ? String(s.gift.hits) : '0', giftLeft: s.gift ? 3 - s.gift.hits : 3, tapGift: () => this.tapGift(),
       giftIcon: s.gift ? s.gift.icon : '', giftName: s.gift ? s.gift.name : '', giftTag: s.gift ? (s.gift.limited ? '期間限定' : s.gift.fresh ? 'NEW STICKER' : 'もう1枚！') : '',
       giftNote: s.gift ? (!s.gift.fresh ? s.gift.count + '枚目' : s.gift.left ? 'コンプまであと' + s.gift.left + '種類' : '全種類コンプリート！！') : '',
